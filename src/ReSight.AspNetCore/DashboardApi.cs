@@ -36,9 +36,11 @@ public static class ReSightDashboard
         app.Services.GetRequiredService<RequestCapture>().DashboardPath = path;
         var group = app.MapGroup(path).WithMetadata(new DashboardEndpoint());
         var signOut = view.SignOut;
-        if (view.EnvironmentLogin)
+        if (view.ConfigureCredentials is { } configureCredentials)
         {
-            var login = new DashboardLogin(app, path);
+            var credentials = new ReSightDashboardCredentials();
+            configureCredentials(credentials);
+            var login = new DashboardLogin(app, path, credentials);
             login.Protect(group);
             signOut = login.SignOut;
         }

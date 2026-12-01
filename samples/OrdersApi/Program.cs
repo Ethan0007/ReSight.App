@@ -42,7 +42,14 @@ if (LocalDemoDatabase.IsEnabled(app))
 OrdersHost.ConfigurePipeline(app);
 if (app.Configuration.GetValue("ReSight:Dashboard:Enabled", true))
 {
-    app.UseReSightView(view => view.UseEnvironmentCredentials());
+    app.UseReSightView(view =>
+    {
+        view.UseCredentials(login =>
+        {
+            login.Username = Environment.GetEnvironmentVariable("ReSight__Dashboard__Username");
+            login.Password = Environment.GetEnvironmentVariable("ReSight__Dashboard__Password");
+        });
+    });
 }
 OrdersHost.MapEndpoints(app);
 app.Run();

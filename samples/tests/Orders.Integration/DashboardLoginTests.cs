@@ -24,12 +24,14 @@ public sealed class DashboardLoginTests
     private const string Username = "ReSight__Dashboard__Username";
     private const string Password = "ReSight__Dashboard__Password";
 
-    [Fact]
-    public async Task DashboardSignInAndSignOutWorkWithoutIdentityOrADatabase()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DashboardSignInAndSignOutWorkWithoutIdentityOrADatabase(bool useEnvironmentShortcut)
     {
         var password = Guid.NewGuid().ToString("N");
         using var certificate = Certificate();
-        await using var app = CreateHost(certificate, "operator", password);
+        await using var app = CreateHost(certificate, "operator", password, useEnvironmentShortcut);
         await app.StartAsync();
         using var client = Client(app, certificate);
         using var page = await client.GetAsync(View);
@@ -62,13 +64,15 @@ public sealed class DashboardLoginTests
     }
 
     [Theory]
-    [InlineData(null, null)]
-    [InlineData("operator", null)]
-    [InlineData(null, "configured")]
-    public async Task MissingCredentialsLockOnlyTheDashboard(string? username, string? password)
+    [InlineData(null, null, true)]
+    [InlineData("operator", null, true)]
+    [InlineData(null, "configured", true)]
+    [InlineData("operator", null, false)]
+    [InlineData(null, "configured", false)]
+    public async Task MissingCredentialsLockOnlyTheDashboard(string? username, string? password, bool useEnvironmentShortcut)
     {
         using var certificate = Certificate();
-        await using var app = CreateHost(certificate, username, password);
+        await using var app = CreateHost(certificate, username, password, useEnvironmentShortcut);
         await app.StartAsync();
         using var client = Client(app, certificate);
         foreach (var path in new[] { View, View + "/sign-in", View + "/api/info" })
@@ -76,7 +80,7 @@ public sealed class DashboardLoginTests
         Assert.Equal("ok", await client.GetStringAsync("/portal/health"));
     }
 
-    private static WebApplication CreateHost(X509Certificate2 certificate, string? username, string? password)
+    private static WebApplication CreateHost(X509Certificate2 certificate, string? username, string? password, bool useEnvironmentShortcut)
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.ConfigureKestrel(k => k.Listen(IPAddress.Loopback, 0, l => l.UseHttps(certificate)));
@@ -92,9 +96,17 @@ public sealed class DashboardLoginTests
         var oldPassword = Environment.GetEnvironmentVariable(Password);
         try
         {
-            Environment.SetEnvironmentVariable(Username, username);
-            Environment.SetEnvironmentVariable(Password, password);
-            app.UseReSightView(v => { v.Path = "/monitor"; v.UseEnvironmentCredentials(); });
+            // Configure different process credentials to verify the callback owns both values.
+            Environment.SetEnvironmentVariable(Username, useEnvironmentShortcut ? username : "environment-user");
+            Environment.SetEnvironmentVariable(Password, useEnvironmentShortcut ? password : Guid.NewGuid().ToString("N"));
+            app.UseReSightView(view =>
+            {
+                view.Path = "/monitor";
+                if (useEnvironmentShortcut)
+                    view.UseEnvironmentCredentials();
+                else
+                    view.UseCredentials(login => { login.Username = username; login.Password = password; });
+            });
         }
         finally
         {

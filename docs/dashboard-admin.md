@@ -1,6 +1,6 @@
 # Dashboard access
 
-Set `ReSight__Dashboard__Username` and `ReSight__Dashboard__Password` in the web app’s environment. Enable the built-in sign-in page with `app.UseReSightView(view => view.UseEnvironmentCredentials());`. Open the app’s HTTPS address followed by `/ReSight.html`.
+Set `login.Username` and `login.Password` inside the `view.UseCredentials` callback in `Program.cs`. The [README example](../README.md#3-enable-the-dashboard) reads both values from the web app’s environment. Open the app’s HTTPS address followed by `/ReSight.html`. The existing `view.UseEnvironmentCredentials()` shortcut reads the same two variables.
 
 - **Missing a value?** The dashboard stays locked. Set both variables and restart the app. Telemetry collection continues.
 - **Changing the password?** Update the environment secret and restart each instance. Changing either credential invalidates sessions issued with the old values.

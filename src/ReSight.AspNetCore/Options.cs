@@ -98,9 +98,25 @@ public sealed class ReSightViewOptions
 {
     public string Path { get; set; } = "/ReSight.html";
     public string AuthorizationPolicy { get; set; } = "ReSightAdmin";
-    internal bool EnvironmentLogin { get; private set; }
+    internal Action<ReSightDashboardCredentials>? ConfigureCredentials { get; private set; }
+
+    /// <summary>Configures the built-in dashboard login at startup. Both credentials are required for sign-in.</summary>
+    public void UseCredentials(Action<ReSightDashboardCredentials> configure) =>
+        ConfigureCredentials = configure ?? throw new ArgumentNullException(nameof(configure));
+
     /// <summary>Protects the dashboard with the ReSight__Dashboard__Username and ReSight__Dashboard__Password environment variables.</summary>
-    public void UseEnvironmentCredentials() => EnvironmentLogin = true;
+    public void UseEnvironmentCredentials() => UseCredentials(login =>
+    {
+        login.Username = Environment.GetEnvironmentVariable("ReSight__Dashboard__Username");
+        login.Password = Environment.GetEnvironmentVariable("ReSight__Dashboard__Password");
+    });
+
     /// <summary>Ends the host's session and returns the response to a dashboard sign-out.</summary>
     public Func<HttpContext, Task<IResult>>? SignOut { get; set; }
+}
+
+public sealed class ReSightDashboardCredentials
+{
+    public string? Username { get; set; }
+    public string? Password { get; set; }
 }

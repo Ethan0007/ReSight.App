@@ -27,14 +27,12 @@ internal sealed class DashboardLogin
         PermitLimit = 60, Window = TimeSpan.FromMinutes(1), AutoReplenishment = false
     });
 
-    internal DashboardLogin(WebApplication app, string path)
+    internal DashboardLogin(WebApplication app, string path, ReSightDashboardCredentials credentials)
     {
         this.path = path;
-        var username = Environment.GetEnvironmentVariable("ReSight__Dashboard__Username");
-        var password = Environment.GetEnvironmentVariable("ReSight__Dashboard__Password");
-        configured = !string.IsNullOrWhiteSpace(username) && !string.IsNullOrWhiteSpace(password);
-        usernameHash = Hash(username ?? "");
-        passwordHash = Hash(password ?? "");
+        configured = !string.IsNullOrWhiteSpace(credentials.Username) && !string.IsNullOrWhiteSpace(credentials.Password);
+        usernameHash = Hash(credentials.Username ?? "");
+        passwordHash = Hash(credentials.Password ?? "");
         sessionStamp = Convert.ToHexString(SHA256.HashData([.. usernameHash, .. passwordHash]));
         protector = app.Services.GetRequiredService<IDataProtectionProvider>().CreateProtector("ReSight.Dashboard.Session.v1", path);
         app.Lifetime.ApplicationStopped.Register(attempts.Dispose);

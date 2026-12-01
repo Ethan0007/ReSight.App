@@ -6,10 +6,10 @@ ReSight shows what happens when a request reaches your ASP.NET Core app. Open a 
 
 ## 1. Install ReSight
 
-For an existing .NET 10 web app, install ReSight from the directory containing its `.csproj` once version 0.2.0 is available on nuget.org.
+For an existing .NET 10 web app, install ReSight from the directory containing its `.csproj` once version 0.2.1 is available on nuget.org.
 
 ~~~sh
-dotnet package add ReSight --version 0.2.0
+dotnet package add ReSight --version 0.2.1
 ~~~
 
 ## 2. Connect your database
@@ -22,12 +22,44 @@ builder.Services.AddReSight();
 
 If your app has one SQL Server `DbContext`, ReSight uses that database. Otherwise, set `ConnectionStrings__ReSight` to an existing SQL Server database in your hosting settings. ReSight creates its own telemetry tables there on startup. [Storage options](https://github.com/Ethan0007/ReSight.App/blob/main/docs/configuration.md#register-the-library)
 
-## 3. Enable the dashboard
+### Optional email alerts with UseSmtp
 
-After `builder.Build()` and before `app.Run()`, add this line to `Program.cs`.
+To send alerts by email, expand the same `AddReSight` call in `Program.cs`. Keep any storage settings you already have inside that call.
 
 ~~~csharp
-app.UseReSightView(view => view.UseEnvironmentCredentials());
+builder.Services.AddReSight(options =>
+{
+    var smtp = builder.Configuration.GetSection("ReSight:Email");
+    options.Alerts.UseSmtp(email =>
+    {
+        email.Host = smtp["Host"] ?? "";
+        email.Port = smtp.GetValue("Port", 587);
+        email.From = smtp["From"] ?? "";
+        email.UseStartTls = true;
+        email.UseCredentials(
+            username: Environment.GetEnvironmentVariable("ReSight__Email__Username"),
+            password: Environment.GetEnvironmentVariable("ReSight__Email__Password"));
+    });
+});
+~~~
+
+Set `ReSight__Email__Host` to your provider’s SMTP server and `ReSight__Email__From` to an email address your provider allows you to send from. The example uses STARTTLS on port 587. Set `ReSight__Email__Port` if your provider uses another STARTTLS port.
+
+Save your provider’s SMTP username and password in your hosting environment’s secret settings as `ReSight__Email__Username` and `ReSight__Email__Password`. Restart the app, open **Alerts → Email sender**, enter your address in **Test recipient**, and select **Send test email**. [Create an alert rule](https://github.com/Ethan0007/ReSight.App/blob/main/docs/dashboard.md#set-up-email-alerts)
+
+## 3. Enable the dashboard
+
+After `builder.Build()` and before `app.Run()`, add this block to `Program.cs`. Set `login.Username` and `login.Password` in the callback.
+
+~~~csharp
+app.UseReSightView(view =>
+{
+    view.UseCredentials(login =>
+    {
+        login.Username = Environment.GetEnvironmentVariable("ReSight__Dashboard__Username");
+        login.Password = Environment.GetEnvironmentVariable("ReSight__Dashboard__Password");
+    });
+});
 ~~~
 
 ## 4. Set your dashboard username and password

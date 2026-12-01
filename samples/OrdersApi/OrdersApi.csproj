@@ -7,7 +7,7 @@
     <UserSecretsId>DotSight-OrdersApi-Sample</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="ReSight" Version="0.2.0" />
+    <PackageReference Include="ReSight" Version="0.2.1" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.12" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.12" />
     <!-- SqlClient 6.1.6 otherwise brings in PKCS 9.0.11. -->

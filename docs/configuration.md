@@ -10,7 +10,7 @@ Before starting the renamed app, move your `DotSight` configuration section and 
 
 Call builder.Services.AddReSight() after registering a SQL Server DbContext. A single context is discovered automatically. With multiple contexts choose options.Storage.UseDbContext<T>(), or use options.Storage.UseConnectionString(ReSightDatabaseProvider.SqlServer, connectionString). Set ReSight:ApplicationName to a stable identifier across replicas. Use a different application name or environment to isolate telemetry. The SQL database must already exist and the account must be able to create the ds schema, tables and indexes during installation. Schema upgrades use a database application lock.
 
-For environment-based sign-in, call `app.UseReSightView(view => view.UseEnvironmentCredentials());` and set `ReSight__Dashboard__Username` and `ReSight__Dashboard__Password` in the app process. The page and browser APIs share the same dashboard session. State changes require an antiforgery token. [Dashboard access](dashboard-admin.md)
+Use the [dashboard credentials callback](../README.md#3-enable-the-dashboard) to set the username and password from the app’s environment. The page and browser APIs share the same dashboard session. State changes require an antiforgery token. [Dashboard access](dashboard-admin.md)
 
 ## Captured data
 
