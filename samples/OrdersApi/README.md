@@ -26,12 +26,7 @@ The local ReSight package is in `artifacts/feed`. To build it from source, run `
 dotnet restore OrdersApi.sln --configfile ../../NuGet.Config
 ~~~
 
-For a different app, register the feed alongside nuget.org in the app's NuGet configuration, then install the library.
-
-~~~powershell
-dotnet nuget add source "<absolute path to artifacts/feed>" --name "ReSight local" --configfile NuGet.Config
-dotnet package add ReSight --version 0.1.1
-~~~
+For an existing application, follow [Install ReSight in your app](../../README.md#install-resight-in-your-app).
 
 Use a trusted development HTTPS certificate for normal browser sessions. On this workstation, a project user setting selects the matching installed .NET and ASP.NET Core 10.0.10 runtime pair. If Visual Studio reports that port 7284 is occupied, use the running dashboard or stop that sample process before starting another.
 

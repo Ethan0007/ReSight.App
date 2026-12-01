@@ -10,24 +10,13 @@ Use ReSight to follow requests from browsers, mobile apps, or other systems thro
 
 ReSight runs inside your existing ASP.NET Core app targeting .NET 10. You need the .NET 10 SDK to install the package, an existing SQL Server database for telemetry, and an authentication scheme your users can sign in with to open the dashboard.
 
-1. Download [ReSight.0.1.1.nupkg](https://raw.githubusercontent.com/Ethan0007/ReSight.App/f9632468b5ab73fa909f25e0980b95b5cfe9e79b/artifacts/feed/ReSight.0.1.1.nupkg). Save the file in a folder called `packages-local` beside your solution.
-2. Register that folder as a package source. If your solution already has a `NuGet.Config`, add the `<add>` line below inside its existing `<packageSources>`. Otherwise, save this as `NuGet.Config` beside the folder.
+Once ReSight is published on **nuget.org**, run this command from the directory containing your existing web app’s `.csproj`.
 
-   ~~~xml
-   <configuration>
-     <packageSources>
-       <add key="ReSight local" value="./packages-local" />
-     </packageSources>
-   </configuration>
-   ~~~
+~~~sh
+dotnet package add ReSight --source https://api.nuget.org/v3/index.json
+~~~
 
-3. Install the package from the directory containing your **web app’s** `.csproj`.
-
-   ~~~sh
-   dotnet package add ReSight --version 0.1.1
-   ~~~
-
-NuGet restores ReSight’s dependencies from your usual sources. If you use package source mapping, map the exact ID `ReSight` to `ReSight local`. For CI builds, include the package folder and config in your checkout or put the same package in your team’s NuGet feed.
+In Visual Studio, right-click the web project, choose **Manage NuGet Packages → Browse**, select **nuget.org**, search for the exact package ID **ReSight**, and select **Install**.
 
 ## Configure storage
 
@@ -49,7 +38,7 @@ ReSight creates and upgrades its own tables under the `ds` schema. Give its data
 
 ## Set up dashboard access
 
-Use your app’s existing sign-in and an authorization policy for the people who may read telemetry. For example, if your app uses roles, add this policy to its authorization setup before `builder.Build()` and grant the `TelemetryAdmin` role to the intended users. If you already have a suitable policy, use its name in `view.AuthorizationPolicy` below.
+Your app signs the user in. ReSight then checks whether that user may open the dashboard. In the example below, **`ReSightAdmin` is the policy name** and **`TelemetryAdmin` is an example role name**. Add the policy in your app’s `Program.cs` before `builder.Build()`. If your app already has a suitable admin policy, use its name in `view.AuthorizationPolicy`.
 
 ~~~csharp
 builder.Services.AddAuthorizationBuilder()
@@ -71,11 +60,29 @@ if (app.Configuration.GetValue("ReSight:Dashboard:Enabled", true))
 
 ### Set up the admin username and password
 
-1. **Choose the admin account in your existing app.** In your app’s user administration or registration flow, create a user and set their username and password, or invite them to choose their own password. If they already have an account, use their current login.
-2. **Grant dashboard access.** In your app’s admin tools, create the `TelemetryAdmin` role if needed and assign it to that account. This is the role checked by the `ReSightAdmin` policy above. If your app uses SSO, assign the role or claim through your identity provider and use the usual SSO login.
-3. **Verify the login.** Sign out and sign back in to refresh the account’s claims, then open `/ReSight.html` on your app. Use your app’s password-reset flow if the admin forgets their password.
+**If your app already manages users**, open its user administration screen, choose the user, and assign the role named in `RequireRole(...)`. Create the role there if needed. For SSO, assign the equivalent role through the identity provider. Sign out and back in to refresh the user’s roles.
 
-For an ASP.NET Core Identity app without a user administration screen, follow [Create a dashboard admin from the command line](docs/dashboard-admin.md). It shows where to enter the username and password privately and how to assign the role.
+**To create the account in code**, add the [one-time ASP.NET Core Identity setup block](https://github.com/Ethan0007/ReSight.App/blob/main/docs/dashboard-admin.md#add-the-one-time-setup-command-to-your-app) immediately after `var app = builder.Build();` in your web app’s `Program.cs`. Your app’s Identity store holds the account. The two environment variables below belong to that setup block.
+
+| What you set | Where you supply it | How the setup code uses it |
+| --- | --- | --- |
+| Username | Enter the admin’s email at the first prompt (`RESIGHT_SETUP_ADMIN_EMAIL`). | `new IdentityUser { UserName = email, Email = email }` sets the sign-in name. |
+| Password | Enter the admin’s chosen password at the second prompt (`RESIGHT_SETUP_ADMIN_PASSWORD`). | Pass it as the `password` argument to `users.CreateAsync(user, password)`. Identity hashes it. |
+| Dashboard access | In the setup block, set `const string role = "TelemetryAdmin";` to match `RequireRole(...)` in your policy. | `roles.CreateAsync(new IdentityRole(role))` creates the role if needed. `users.AddToRoleAsync(user, role)` grants it to this account. |
+
+From the web project’s directory, enter both values at the masked prompts in PowerShell 7.2 or later. Run this once against the intended Identity database.
+
+~~~powershell
+try {
+    $env:RESIGHT_SETUP_ADMIN_EMAIL = Read-Host 'Admin username (email address)' -MaskInput
+    $env:RESIGHT_SETUP_ADMIN_PASSWORD = Read-Host 'Admin password' -MaskInput
+    dotnet run -- --setup-resight-admin
+} finally {
+    Remove-Item Env:RESIGHT_SETUP_ADMIN_EMAIL, Env:RESIGHT_SETUP_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+}
+~~~
+
+Start your app normally and sign in with the account you just set up. For later password changes, use your app’s account management or password-reset flow.
 
 ReSight uses your app’s sign-in session for the page and its telemetry APIs. For a **Sign out** action in the sidebar, set `view.SignOut` to your host’s sign-out handler. [ASP.NET Core Identity sign-out example](samples/OrdersApi/Program.cs)
 

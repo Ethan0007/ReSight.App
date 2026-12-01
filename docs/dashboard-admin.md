@@ -4,7 +4,9 @@ Use this recipe if your existing web app uses ASP.NET Core Identity and you want
 
 ## Add the one-time setup command to your app
 
-Your app needs its existing Identity user and role stores configured. This example uses `IdentityUser` and `IdentityRole`. Substitute your own types if they differ. If you use `AddDefaultIdentity`, enable roles with `.AddRoles<IdentityRole>()` on the Identity builder. Use the role required by your [dashboard access policy](../README.md#set-up-dashboard-access).
+Your app needs its existing Identity user and role stores configured. This example uses `IdentityUser` and `IdentityRole`. Substitute your own types if they differ. If you use `AddDefaultIdentity`, enable roles with `.AddRoles<IdentityRole>()` on the Identity builder.
+
+Set `const string role` below to the role your dashboard policy checks in `RequireRole(...)`. Both examples use `TelemetryAdmin`. The command creates the role in your app’s Identity store if needed and assigns the user to it. At the sign-in screen, the user enters their email and password. [Dashboard access policy](../README.md#set-up-dashboard-access)
 
 Add `using Microsoft.AspNetCore.Identity;` at the top of `Program.cs`. Place the block below immediately after your existing `var app = builder.Build();`. Only the explicit setup command enters this block. It exits before the web server starts.
 
