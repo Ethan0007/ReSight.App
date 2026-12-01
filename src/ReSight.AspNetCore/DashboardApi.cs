@@ -32,10 +32,21 @@ public static class ReSightDashboard
         configure?.Invoke(view);
         if (!view.Path.StartsWith('/') || view.Path == "/" || view.Path.IndexOfAny(['?', '#', '{', '}']) >= 0)
             throw new ArgumentException("Use a literal dashboard path beginning with a slash.");
-        ArgumentException.ThrowIfNullOrWhiteSpace(view.AuthorizationPolicy);
         var path = view.Path.TrimEnd('/');
         app.Services.GetRequiredService<RequestCapture>().DashboardPath = path;
-        var group = app.MapGroup(path).WithMetadata(new DashboardEndpoint()).RequireAuthorization(view.AuthorizationPolicy);
+        var group = app.MapGroup(path).WithMetadata(new DashboardEndpoint());
+        var signOut = view.SignOut;
+        if (view.EnvironmentLogin)
+        {
+            var login = new DashboardLogin(app, path);
+            login.Protect(group);
+            signOut = login.SignOut;
+        }
+        else
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(view.AuthorizationPolicy);
+            group.RequireAuthorization(view.AuthorizationPolicy);
+        }
         group.AddEndpointFilter(async (context, next) =>
         {
             var http = context.HttpContext;
@@ -53,7 +64,6 @@ public static class ReSightDashboard
             return await next(context);
         });
         var html = Data.Resource("Dashboard.index.html").Replace("{{ICON}}", IconDataUrl);
-        var signOut = view.SignOut;
         if (signOut is not null)
             group.MapPost("/sign-out", signOut);
 

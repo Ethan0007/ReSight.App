@@ -98,6 +98,9 @@ public sealed class ReSightViewOptions
 {
     public string Path { get; set; } = "/ReSight.html";
     public string AuthorizationPolicy { get; set; } = "ReSightAdmin";
+    internal bool EnvironmentLogin { get; private set; }
+    /// <summary>Protects the dashboard with the ReSight__Dashboard__Username and ReSight__Dashboard__Password environment variables.</summary>
+    public void UseEnvironmentCredentials() => EnvironmentLogin = true;
     /// <summary>Ends the host's session and returns the response to a dashboard sign-out.</summary>
     public Func<HttpContext, Task<IResult>>? SignOut { get; set; }
 }

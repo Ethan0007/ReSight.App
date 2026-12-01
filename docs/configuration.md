@@ -2,7 +2,7 @@
 
 ## Upgrading from the DotSight local preview
 
-Replace the previous library package reference with `ReSight`, import the `ReSight.AspNetCore` namespace, and use `AddReSight()` and `UseReSightView()`. The default dashboard path is `/ReSight.html`. Register the `ReSightAdmin` authorization policy or pass the name of your existing policy to `UseReSightView`.
+Replace the previous library package reference with `ReSight`, import the `ReSight.AspNetCore` namespace, and use `AddReSight()` and `UseReSightView()`. The default dashboard path is `/ReSight.html`. Choose the [dashboard sign-in mode](dashboard-admin.md) for your deployment.
 
 Before starting the renamed app, move your `DotSight` configuration section and environment settings to `ReSight` (including dashboard access, SMTP and test publishing). If you use a dedicated connection string, rename its key to `ConnectionStrings:ReSight` and keep its value. Use the same application name, environment and database to read existing telemetry. For CI, use the [reporter bundled with ReSight](#publish-existing-ci-test-results) and the `RESIGHT_` environment variable prefix.
 
@@ -10,7 +10,7 @@ Before starting the renamed app, move your `DotSight` configuration section and 
 
 Call builder.Services.AddReSight() after registering a SQL Server DbContext. A single context is discovered automatically. With multiple contexts choose options.Storage.UseDbContext<T>(), or use options.Storage.UseConnectionString(ReSightDatabaseProvider.SqlServer, connectionString). Set ReSight:ApplicationName to a stable identifier across replicas. Use a different application name or environment to isolate telemetry. The SQL database must already exist and the account must be able to create the ds schema, tables and indexes during installation. Schema upgrades use a database application lock.
 
-Use app.UseReSightView(view => view.AuthorizationPolicy = "ReSightAdmin") after authentication and authorization. The host must define this policy. Omitting the call keeps capture and alerts active. The page and APIs are served from the same protected route. State changes require an antiforgery token.
+For environment-based sign-in, call `app.UseReSightView(view => view.UseEnvironmentCredentials());` and set `ReSight__Dashboard__Username` and `ReSight__Dashboard__Password` in the app process. The page and browser APIs share the same dashboard session. State changes require an antiforgery token. [Dashboard access](dashboard-admin.md)
 
 ## Captured data
 

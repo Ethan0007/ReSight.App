@@ -1,5 +1,4 @@
 using ReSight.AspNetCore;
-using Microsoft.AspNetCore.Identity;
 using OrdersApi;
 
 var builder = OrdersHost.CreateBuilder(args);
@@ -36,25 +35,14 @@ builder.Services.AddReSight(options =>
 });
 
 var app = builder.Build();
-if (LocalDemoAccount.IsEnabled(app))
+if (LocalDemoDatabase.IsEnabled(app))
 {
-    await LocalDemoAccount.PrepareAsync(app);
+    await LocalDemoDatabase.PrepareAsync(app);
 }
 OrdersHost.ConfigurePipeline(app);
 if (app.Configuration.GetValue("ReSight:Dashboard:Enabled", true))
 {
-    app.UseReSightView(view =>
-    {
-        view.Path = "/ReSight.html";
-        view.AuthorizationPolicy = "ReSightAdmin";
-        view.SignOut = async context =>
-        {
-            var signIn = context.RequestServices.GetRequiredService<SignInManager<IdentityUser>>();
-            await signIn.SignOutAsync();
-            var returnUrl = context.Request.PathBase + view.Path;
-            return Results.LocalRedirect($"{context.Request.PathBase}/SignIn{QueryString.Create("ReturnUrl", returnUrl)}");
-        };
-    });
+    app.UseReSightView(view => view.UseEnvironmentCredentials());
 }
 OrdersHost.MapEndpoints(app);
 app.Run();

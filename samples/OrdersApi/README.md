@@ -6,17 +6,15 @@ Use the three controls in the lower-right corner of either application map to fi
 
 ## Development sign-in
 
-From the repository root, enter your own sample credentials at the masked prompts in PowerShell 7.2 or later. Keep them in your password manager and out of source control.
+In PowerShell 7.2 or later, set the dashboard credentials and start the sample from the repository root.
 
 ~~~powershell
-$env:Demo__AdminUsername = Read-Host 'Choose your dashboard username' -MaskInput
-$env:Demo__AdminPassword = Read-Host 'Enter your dashboard password' -MaskInput
+$env:ReSight__Dashboard__Username = Read-Host 'Dashboard username'
+$env:ReSight__Dashboard__Password = Read-Host 'Dashboard password' -MaskInput
 dotnet run --project samples/OrdersApi --launch-profile OrdersApi
 ~~~
 
-Open the HTTPS address printed at startup and append `/ReSight.html`. The supplied profile uses [https://localhost:7284/ReSight.html](https://localhost:7284/ReSight.html). If you change the launch profile or choose another available port, use the address shown for that run in the examples below. Sign in with the credentials you chose. The development sample provisions the account in the default Windows LocalDB database and grants it the `TelemetryAdmin` role.
-
-Choose **Sign out** at the bottom of the sidebar to end the Orders session and return to sign-in. On a phone, expand the menu first. The circular-arrow button in the header refreshes the current view. The sample configures the optional `view.SignOut` handler in `Program.cs` and ReSight invokes it through an antiforgery-protected POST.
+Open the HTTPS address printed at startup and append `/ReSight.html`. The supplied profile uses [https://localhost:7284/ReSight.html](https://localhost:7284/ReSight.html). Sign in with the values you entered. **Sign out** is at the bottom of the sidebar.
 
 ## CLI installation and startup
 
@@ -26,7 +24,7 @@ The local ReSight package is in `artifacts/feed`. To build it from source, run `
 dotnet restore OrdersApi.sln --configfile ../../NuGet.Config
 ~~~
 
-For an existing application, follow [Install ReSight in your app](../../README.md#install-resight-in-your-app).
+For an existing application, follow [Install ReSight in your app](../../README.md#1-install-resight).
 
 Use a trusted development HTTPS certificate for normal browser sessions. On this workstation, a project user setting selects the matching installed .NET and ASP.NET Core 10.0.10 runtime pair. If Visual Studio reports that port 7284 is occupied, use the running dashboard or stop that sample process before starting another.
 
@@ -61,11 +59,11 @@ The sample defaults to options.Storage.UseDbContext<OrdersDbContext>(). To store
 $env:ConnectionStrings__ReSight = "Server=(localdb)\MSSQLLocalDB;Database=ReSightTelemetryDemo;Integrated Security=True;Encrypt=True;TrustServerCertificate=True"
 ~~~
 
-Program.cs will call options.Storage.UseConnectionString(ReSightDatabaseProvider.SqlServer, connectionString). Configure ReSight__Dashboard__Enabled=false to hide the page and its APIs while keeping collection and alert evaluation active. Production applications provide their normal authentication, database provisioning and persistent SQL Server connection.
+Program.cs will call options.Storage.UseConnectionString(ReSightDatabaseProvider.SqlServer, connectionString). Configure ReSight__Dashboard__Enabled=false to hide the page and its APIs while keeping collection and alert evaluation active. Production applications supply dashboard credentials and a persistent SQL Server database.
 
 ## Make sample requests
 
-While signed in, visit /orders/1 for a successful database read, /orders/404404 for a 404, and /demo/quote for a call to the local shipping service. In Development the following request intentionally returns 503:
+Visit `/demo/quote` for a call to the local shipping service. The sample’s separate Orders account at `/SignIn` protects `/orders/1` and `/demo/exception`. To provision an Orders user for those endpoints, set `Demo__AdminUsername` and `Demo__AdminPassword` and run the sample with `-- --init-demo` in Development. The dashboard uses only its two environment variables. In Development the following request intentionally returns 503:
 
 ~~~powershell
 curl.exe -X POST https://localhost:7284/demo/checkout
