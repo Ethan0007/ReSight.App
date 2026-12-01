@@ -4,7 +4,7 @@ Use ReSight to follow requests from browsers, mobile apps, or other systems thro
 
 ![A browser, mobile app, or another system calls an application that connects to an external HTTP service and SQL Server. The example request takes 40 ms, including a 26 ms HTTP call and a 5 ms database query.][trace-illustration]
 
-[Run the sample](#run-the-sample) · [Use the dashboard](#use-the-dashboard) · [Add ReSight to your app](#add-resight-to-your-own-app) · [Configure capture](#choose-what-to-capture) · [Set up email alerts](#set-up-email-alerts) · [Publish test results](#publish-existing-ci-test-results)
+[Run the sample](#run-the-sample) · [Trace a request](#trace-a-request-in-the-sample) · [Use the dashboard](#use-the-dashboard) · [Add ReSight to your app](#add-resight-to-your-own-app) · [Configure capture](#choose-what-to-capture) · [Set up email alerts](#set-up-email-alerts) · [Publish test results](#publish-existing-ci-test-results)
 
 ## Run the sample
 
@@ -14,9 +14,9 @@ On Windows, install the .NET 10 SDK and SQL Server Express LocalDB. Clone this r
 dotnet run --project samples/OrdersApi --launch-profile OrdersApi
 ~~~
 
-You can also open [ReSight.sln](ReSight.sln) in Visual Studio and start **OrdersApi**. On first launch, the sample creates its local database and a development account.
+You can also open [ReSight.sln](ReSight.sln) in Visual Studio and start **OrdersApi**. With the default LocalDB settings, the first development launch creates the sample database. Leave both `Demo__AdminUsername` and `Demo__AdminPassword` unset to use the generated account, or supply both before the first launch.
 
-Open [the dashboard](https://localhost:7284/ReSight.html) and sign in as `orders-admin`. To get your generated password, run this command in a second PowerShell window.
+For the generated account, open [the dashboard](https://localhost:7284/ReSight.html) and sign in as `orders-admin`. Read its password in a second PowerShell window.
 
 ~~~powershell
 Get-Content (Join-Path $env:LOCALAPPDATA 'DotSight/OrdersApi/orders-admin.txt')
@@ -24,9 +24,16 @@ Get-Content (Join-Path $env:LOCALAPPDATA 'DotSight/OrdersApi/orders-admin.txt')
 
 ## Trace a request in the sample
 
-1. While signed in, open [the shipping quote](https://localhost:7284/demo/quote) in a new tab. The Orders API makes an outgoing HTTP call to get the quote.
-2. Return to **Application map**, choose **Today**, and make sure **Live** is on. Select the line from **OrdersApi** to **Local shipping service**. Its label shows the average duration and call count. The matching calls appear on the right.
-3. Open a row’s **Actions** icon to see **Trace details**. Compare the duration of the incoming request with the time spent calling shipping.
+While signed in, open either endpoint in a new tab. Each one exercises a different dependency.
+
+| Try this request | What the sample does | Connection to look for on the map |
+| --- | --- | --- |
+| [Read order 1](https://localhost:7284/orders/1) | Reads the seeded order from SQL Server. | **OrdersApi → DotSightOrdersDemo** |
+| [Get a shipping quote](https://localhost:7284/demo/quote) | Calls the local shipping endpoint through `HttpClient`. | **OrdersApi → Local shipping service** |
+
+1. Return to **Application map**, choose **Today**, and leave **Live** on. Select a connection from the table above. Its label shows the call count and average duration for that period.
+2. To inspect your database read, open **All requests**, enter `/orders/` in **Find**, and open **Actions** on the latest matching request. In **Trace details**, compare the incoming request’s duration with its **SQL command** entry.
+3. To inspect the HTTP call, find `/demo/quote` in **All requests** and open its trace. The **Local shipping service** entry shows how long the app waited for the downstream response.
 
 ## Use the dashboard
 
@@ -37,7 +44,15 @@ Your map uses the names and routes recorded by your application. In this example
   <img src="https://raw.githubusercontent.com/Ethan0007/ReSight.App/main/docs/images/application-map.gif" alt="Application map playback. A request to POST /api/sync fails, the orb turns red, and Trace details shows HTTP 503 and a warning from the application.">
 </picture>
 
-**Identify the caller.** On the map, select a caller on the incoming side of your application. ReSight groups requests by HTTP headers. A request with `Sec-Fetch-Mode` appears as **Web browser**. Otherwise, a request with `traceparent` appears as **Upstream service**. Other requests appear as **HTTP client**, including native mobile apps and API consumers that send neither header. These labels describe the request metadata. They cannot identify a specific app or device.
+**Identify the caller.** Select a node on the incoming side of your application to list its requests. ReSight groups callers by the headers it receives.
+
+| Request headers | Map label |
+| --- | --- |
+| `Sec-Fetch-Mode` is present, including when both headers are present | **Web browser** |
+| `traceparent` is present and `Sec-Fetch-Mode` is absent | **Upstream service** |
+| Neither header is present | **HTTP client** |
+
+For example, a native mobile app that sends neither header appears as **HTTP client**. If it adds a `traceparent` header, its requests appear as **Upstream service**.
 
 Expand the left sidebar to see the tab names. Use **Period** to choose **Today**, the last **7**, **15** or **30** days, or **Custom dates**. **Tests** uses the deployed build ID. In the sample, **Sign out** is at the bottom of the sidebar.
 
@@ -45,7 +60,7 @@ Expand the left sidebar to see the tab names. Use **Period** to choose **Today**
 | --- | --- | --- |
 | Find one request | **All requests** | Enter part of the route or the full trace ID in **Find**. Open **Actions** to see its timeline, HTTP result, duration and related calls. Choose **Load more** for the next page. |
 | Compare endpoints | **Endpoints** | Compare **Requests**, **Failed** and **Avg. duration**, then open **Actions** on a route. ReSight discovers registered ASP.NET Core routes even before they receive traffic. |
-| Inspect a database or HTTP dependency | **Integrations** | Select the database or external service, open its **Actions**, then choose a call to inspect its trace. To try a SQL dependency in the sample, open [order 1](https://localhost:7284/orders/1) while signed in. |
+| Inspect a database or HTTP dependency | **Integrations** | Open **Actions** beside a database or external service to list its calls. Open an individual call to see which incoming request triggered it. |
 | Diagnose a failure | **Failures** | Open **Actions** on a failed request to see its HTTP result. Captured exceptions include their type and a safe summary. Try [the exception demo](https://localhost:7284/demo/exception) in the sample. |
 | Find logs for a request | **Logs** | Search for a trace ID or logger category. The checkout example below emits a warning under `Orders.Checkout`. Open **Actions** to see the log alongside the request that produced it. |
 
@@ -122,7 +137,7 @@ if (app.Configuration.GetValue("ReSight:Dashboard:Enabled", true))
 }
 ~~~
 
-Open `/ReSight.html` to view the dashboard. To keep capture and alerts running with the dashboard hidden, set `ReSight__Dashboard__Enabled=false` and restart. [Complete sample Program.cs](samples/OrdersApi/Program.cs) · [Sample access policy](samples/OrdersApi/OrdersHost.cs)
+Open `/ReSight.html` and sign in with an account authorized by your host app. In the sample, that account needs the `TelemetryAdmin` role. For a forgotten password in a deployed app, use the host’s account recovery process. To keep capture and alerts running with the dashboard hidden, set `ReSight__Dashboard__Enabled=false` and restart. [Complete sample Program.cs](samples/OrdersApi/Program.cs) · [Sample access policy](samples/OrdersApi/OrdersHost.cs)
 
 ## Choose what to capture
 
@@ -160,7 +175,7 @@ $env:ReSight__Email__Password = Read-Host 'SMTP password or provider key' -MaskI
 dotnet run --project samples/OrdersApi --launch-profile OrdersApi
 ~~~
 
-**2. Verify delivery.** In **Alerts → Email sender**, check the server and sender address. Enter your address in **Test recipient**, choose **Send test email**, then refresh **Delivery history** to see the outcome. Open the delivery’s **Actions** for attempts and the last error.
+**2. Verify delivery.** In **Alerts → Email sender**, enter your address in **Test recipient** and choose **Send test email**. Refresh **Delivery history** to check the outcome. If the panel reports missing credentials, set both SMTP environment variables and restart the app. Dashboard sign-in and telemetry capture still work while email delivery is unavailable.
 
 **3. Create a rule.** In **Alerts → New rule**, name it `Checkout unavailable`. Choose `POST /demo/checkout`, **5xx · Server errors**, **1** matching request within **5** minutes and a **15**-minute cooldown. Enter your recipients separated by commas, keep **Enabled** checked, and choose **Save rule**. You can also target **All endpoints**, **4xx · Client errors**, or both status families.
 
