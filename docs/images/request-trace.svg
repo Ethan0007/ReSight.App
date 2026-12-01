@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 352" width="1000" height="352" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 392" width="1000" height="392" role="img" aria-labelledby="title desc">
   <title id="title">An API request in 40 milliseconds</title>
-  <desc id="desc">A web browser, native mobile app, or another system can call GET /api/items. In the illustrated request the application spends 26 of its 40 milliseconds calling an external HTTP service, then returns HTTP 200.</desc>
+  <desc id="desc">A web browser, native mobile app, or another system can call GET /api/items. During this 40 ms request the application calls an external HTTP service for 26 ms and queries SQL Server for 5 ms before returning HTTP 200.</desc>
   <defs>
     <linearGradient id="sky" x2="1" y2=".6">
       <stop stop-color="#101629"/><stop offset=".54" stop-color="#10192b"/><stop offset="1" stop-color="#092328"/>
@@ -13,16 +13,17 @@
     </linearGradient>
     <linearGradient id="trace"><stop stop-color="#718bdf"/><stop offset="1" stop-color="#c3cbff"/></linearGradient>
     <linearGradient id="http"><stop stop-color="#238c8b"/><stop offset="1" stop-color="#93f5d8"/></linearGradient>
+    <linearGradient id="sql"><stop stop-color="#bc8740"/><stop offset="1" stop-color="#ffe3a0"/></linearGradient>
     <pattern id="plane" width="68" height="34" patternUnits="userSpaceOnUse">
       <path d="M0 17 34 0l34 17-34 17z" fill="none" stroke="#8fbbd2" stroke-opacity=".14" stroke-width=".85"/>
       <circle cx="34" cy="0" r="1.6" fill="#84acc4" opacity=".45"/>
     </pattern>
     <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".2" stop-color="white"/><stop offset=".85" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity=".12"/></linearGradient>
     <mask id="grid-fade"><rect x="337" y="0" width="663" height="216" fill="url(#fade)"/></mask>
-    <clipPath id="frame"><rect width="1000" height="352" rx="10"/></clipPath>
+    <clipPath id="frame"><rect width="1000" height="392" rx="10"/></clipPath>
   </defs>
   <g clip-path="url(#frame)" font-family="Segoe UI, Arial, sans-serif">
-    <rect width="1000" height="352" fill="url(#sky)"/>
+    <rect width="1000" height="392" fill="url(#sky)"/>
     <rect x="337" y="0" width="663" height="216" fill="url(#plane)" mask="url(#grid-fade)"/>
     <ellipse cx="686" cy="106" rx="180" ry="103" fill="url(#aura)"/>
     <g transform="translate(32 23)" fill="none" stroke="#adc0ff" stroke-width="4">
@@ -42,8 +43,10 @@
       <path d="M523 52h17q6 0 10 5l36 43q5 7 13 7h34M523 162h17q6 0 10-5l36-43q5-7 13-7h34" stroke="#869bc7" stroke-width="2"/>
       <path d="M523 107h110m-32-4 8 4-8 4" stroke="#c2ccff" stroke-width="2.5"/>
     </g>
-    <path d="m738 132 40-21 42 21 76-38" fill="none" stroke="#73e3d0" stroke-width="2.6"/>
-    <path d="m855 115 11-6-6 8" fill="none" stroke="#d7f9fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m735 85 43-22 33 16 68-34" fill="none" stroke="#73e3d0" stroke-width="2.6"/>
+    <path d="m839 61 9-1-5 7" fill="none" stroke="#d7f9fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m745 125 47 24 31-15 55 28" fill="none" stroke="#ddae69" stroke-width="2.6"/>
+    <path d="m841 140 5 6-9 1" fill="none" stroke="#ffdc98" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     <g fill="#101f32" stroke="#435674">
       <rect x="350" y="33" width="173" height="38" rx="6"/>
       <rect x="350" y="88" width="173" height="38" rx="6" stroke="#8c9ed0"/>
@@ -74,32 +77,41 @@
       </g>
       <path d="m14 44 8-4m5-2 5-2" stroke="#9bf4dc" stroke-width="2.4"/>
     </g>
-    <g transform="translate(896 87)">
+    <g transform="translate(896 43)">
       <ellipse cy="10" rx="34" ry="14" fill="#0c242a" stroke="#366e72"/>
       <ellipse cy="6" rx="28" ry="10" fill="#154749" stroke="#73d7c6"/>
       <path d="m-15-17 15-7 15 7v16L0 7l-15-8z" fill="#174548" stroke="#b2ffea" stroke-width="2"/>
       <path d="m-15-17 15 8 15-8M0-9V7m-8-27 15 8" fill="none" stroke="#a5f6de" stroke-width="1.6"/>
     </g>
+    <g transform="translate(896 150)">
+      <ellipse cy="12" rx="34" ry="14" fill="#241f20" stroke="#806742"/>
+      <ellipse cy="8" rx="28" ry="10" fill="#47382b" stroke="#d3a761"/>
+      <path d="M-15-13h30V6c0 4-7 7-15 7s-15-3-15-7z" fill="#483725" stroke="#ffdc98" stroke-width="2"/>
+      <ellipse cy="-13" rx="15" ry="6" fill="#755b39" stroke="#ffe3a0" stroke-width="2"/>
+      <path d="M-15-6c0 4 7 7 15 7s15-3 15-7m-30 7c0 4 7 7 15 7s15-3 15-7" fill="none" stroke="#f0c27b" stroke-width="1.4"/>
+    </g>
     <g text-anchor="middle" fill="#edf3ff" font-size="18" font-weight="600" stroke="#0e1c2b" stroke-width="4" paint-order="stroke">
-      <text x="686" y="191">Your application</text><text x="896" y="148">External service</text>
+      <text x="686" y="191">Your application</text><text x="896" y="98">External service</text><text x="896" y="200">SQL Server</text>
     </g>
 
-    <rect y="216" width="1000" height="136" fill="#0d1724"/><path d="M0 216h1000" stroke="#34445d"/>
+    <rect y="216" width="1000" height="176" fill="#0d1724"/><path d="M0 216h1000" stroke="#34445d"/>
     <text x="32" y="247" fill="#b4c4d8" font-family="Consolas, monospace" font-size="14" letter-spacing="1.2">REQUEST TIMELINE</text>
     <g fill="#a8b9cf" font-size="14" font-family="Consolas, monospace" text-anchor="middle">
       <text x="239" y="247">0 ms</text><text x="401" y="247">10</text><text x="563" y="247">20</text><text x="725" y="247">30</text><text x="887" y="247">40 ms</text>
     </g>
-    <path d="M239 256v77m162-77v77m162-77v77m162-77v77m162-77v77" fill="none" stroke="#314354" stroke-dasharray="2 4"/>
+    <path d="M239 256v117m162-117v117m162-117v117m162-117v117m162-117v117" fill="none" stroke="#314354" stroke-dasharray="2 4"/>
     <g fill="#e1e8f5" font-size="18">
-      <text x="32" y="284">Incoming request</text><text x="54" y="324">Outgoing HTTP</text>
+      <text x="32" y="284">Incoming request</text><text x="54" y="324">Outgoing HTTP</text><text x="54" y="364">SQL query</text>
     </g>
-    <path d="M37 299v17h9" fill="none" stroke="#7b90a9" stroke-width="1.5"/>
+    <path d="M37 299v57h9m-9-40h9" fill="none" stroke="#7b90a9" stroke-width="1.5"/>
     <rect x="239" y="272" width="648" height="13" rx="3" fill="url(#trace)"/>
     <rect x="336.2" y="312" width="421.2" height="13" rx="3" fill="url(#http)"/>
+    <rect x="773.6" y="352" width="81" height="13" rx="3" fill="url(#sql)"/>
     <path d="M239 268v21m648-21v21" stroke="#b7c6ff" stroke-width="2"/>
     <path d="M336.2 308v21m421.2-21v21" stroke="#92ecd8" stroke-width="2"/>
+    <path d="M773.6 348v21m81-21v21" stroke="#ffdc98" stroke-width="2"/>
     <g fill="#edf3ff" font-family="Consolas, monospace" font-size="17" font-weight="600">
-      <text x="904" y="285">40 ms</text><text x="774" y="325" fill="#98e7d5">26 ms</text>
+      <text x="904" y="285">40 ms</text><text x="774" y="325" fill="#98e7d5">26 ms</text><text x="869" y="365" fill="#ffdc98">5 ms</text>
     </g>
   </g>
 </svg>
