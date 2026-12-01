@@ -4,23 +4,26 @@ Use ReSight to follow requests from browsers, mobile apps, or other systems thro
 
 ![A browser, mobile app, or another system calls an application that connects to an external HTTP service and SQL Server. The example request takes 40 ms, including a 26 ms HTTP call and a 5 ms database query.][trace-illustration]
 
-[Run the sample](#run-the-sample) · [Trace a request](#trace-a-request-in-the-sample) · [Use the dashboard](#use-the-dashboard) · [Add ReSight to your app](#add-resight-to-your-own-app) · [Configure capture](#choose-what-to-capture) · [Set up email alerts](#set-up-email-alerts) · [Publish test results](#publish-existing-ci-test-results)
+[Open the dashboard portal](#open-the-dashboard-portal) · [Trace a request](#trace-a-request-in-the-sample) · [Use the dashboard](#use-the-dashboard) · [Add ReSight to your app](#add-resight-to-your-own-app) · [Configure capture](#choose-what-to-capture) · [Set up email alerts](#set-up-email-alerts) · [Publish test results](#publish-existing-ci-test-results)
 
 ## Run the sample
 
-On Windows, install the .NET 10 SDK and SQL Server Express LocalDB. Clone this repository and run the following command from its root. The sample uses the ReSight NuGet package included in `artifacts/feed`.
+On Windows, install the .NET 10 SDK and SQL Server Express LocalDB, then clone this repository. The sample uses the ReSight NuGet package included in `artifacts/feed`. You can open [ReSight.sln](ReSight.sln) in Visual Studio to explore the code.
 
-~~~powershell
-dotnet run --project samples/OrdersApi --launch-profile OrdersApi
-~~~
+### Open the dashboard portal
 
-You can also open [ReSight.sln](ReSight.sln) in Visual Studio and start **OrdersApi**. With the default LocalDB settings, the first development launch creates the sample database. Leave both `Demo__AdminUsername` and `Demo__AdminPassword` unset to use the generated account, or supply both before the first launch.
+1. **Choose your own dashboard username and password.** Save them in your password manager. From the repository root, run the following in **PowerShell 7.2 or later**. Enter the values at the masked prompts so they stay out of your command history. Keep credentials out of source code, `appsettings.json`, `launchSettings.json`, and shared screenshots.
 
-For the generated account, open [the dashboard](https://localhost:7284/ReSight.html) and sign in as `orders-admin`. Read its password in a second PowerShell window.
+   ~~~powershell
+   $env:Demo__AdminUsername = Read-Host 'Choose your dashboard username' -MaskInput
+   $env:Demo__AdminPassword = Read-Host 'Enter your dashboard password' -MaskInput
+   dotnet run --project samples/OrdersApi --launch-profile OrdersApi
+   ~~~
 
-~~~powershell
-Get-Content (Join-Path $env:LOCALAPPDATA 'DotSight/OrdersApi/orders-admin.txt')
-~~~
+2. **Open the portal.** When the app is listening, open [https://localhost:7284/ReSight.html](https://localhost:7284/ReSight.html) in your browser. On the Orders sign-in page, enter the credentials you chose and select **Sign in**. The application map opens after sign-in.
+3. **End your session.** Select **Sign out** at the bottom of the sidebar. To stop the sample, press **Ctrl+C** in PowerShell and close that window to clear its environment variables. Supply the same username and password the next time you launch the sample from a new shell.
+
+With the default development LocalDB, the sample creates an administrator for a new username. For an existing username it checks the stored password. To open the portal in a deployed app, go to `/ReSight.html` on that app’s HTTPS address and sign in with an account authorized by the host app.
 
 ## Trace a request in the sample
 

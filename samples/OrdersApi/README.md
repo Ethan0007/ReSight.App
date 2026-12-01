@@ -1,28 +1,21 @@
 # Run the Orders API
 
-Open **OrdersApi.sln** in Visual Studio with .NET 10 and SQL Server Express LocalDB installed. Start the **OrdersApi** profile. The sample consumes ReSight.AspNetCore from the local workspace NuGet feed. The dashboard opens at **https://localhost:7284/ReSight.html**.
+Open **OrdersApi.sln** in Visual Studio with the .NET 10 SDK and SQL Server Express LocalDB installed. The sample consumes ReSight.AspNetCore from the local workspace NuGet feed.
 
 Use the three controls in the lower-right corner of either application map to fit the whole diagram, zoom in, or zoom out. Scroll the enlarged map to inspect its edges. **Fit map** keeps your saved node arrangement.
 
 ## Development sign-in
 
-The first launch creates the local database, one order, and a user named **orders-admin** with the TelemetryAdmin role. Read its unique generated password in your own PowerShell session:
-
-~~~powershell
-Get-Content (Join-Path $env:LOCALAPPDATA 'DotSight/OrdersApi/orders-admin.txt')
-~~~
-
-To set your own credentials before first launch, supply Demo__AdminUsername and Demo__AdminPassword. Keep those settings for subsequent development launches if you selected a custom bootstrap account. Automatic bootstrap is limited to the default Windows LocalDB sample database in Development. Normal dashboard sign-in uses the host's ASP.NET Core Identity cookie and ReSightAdmin authorization policy.
+Follow the [dashboard portal sign-in steps](../../README.md#open-the-dashboard-portal) to supply your own username and password privately and start the sample. Open [https://localhost:7284/ReSight.html](https://localhost:7284/ReSight.html) and sign in with that account. The development sample provisions the account in the default Windows LocalDB database and grants it the `TelemetryAdmin` role.
 
 Choose **Sign out** at the bottom of the sidebar to end the Orders session and return to sign-in. On a phone, expand the menu first. The circular-arrow button in the header refreshes the current view. The sample configures the optional `view.SignOut` handler in `Program.cs` and ReSight invokes it through an antiforgery-protected POST.
 
 ## CLI installation and startup
 
-The repository includes the ReSight packages in `artifacts/feed`. NuGet resolves `ReSight.*` from that directory and can download third-party dependencies from nuget.org. From this sample directory, run these commands.
+The repository includes the ReSight packages in `artifacts/feed`. Startup restores dependencies automatically. To restore separately from this sample directory, run the following command.
 
 ~~~powershell
 dotnet restore OrdersApi.sln --configfile ../../NuGet.Config
-dotnet run --launch-profile OrdersApi
 ~~~
 
 For a different app, register the feed alongside nuget.org in the app's NuGet configuration, then install the library.
