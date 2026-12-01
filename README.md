@@ -9,10 +9,10 @@ ReSight shows what happens when a request reaches your ASP.NET Core app. Open a 
 
 ## 1. Install ReSight
 
-For an existing .NET 10 web app, install ReSight from the directory containing its `.csproj` once version 0.2.1 is available on nuget.org.
+For an existing .NET 10 web app, install ReSight from the directory containing its `.csproj` once version 0.1.0 is available on nuget.org.
 
 ~~~sh
-dotnet package add ReSight --version 0.2.1
+dotnet package add ReSight --version 0.1.0
 ~~~
 
 ## 2. Connect your database
