@@ -1,0 +1,7 @@
+<Project>
+  <!-- Match the sample host on the local workstation with an incomplete 10.0.12 runtime pair. -->
+  <PropertyGroup Condition="Exists('$(ProgramW6432)/dotnet/shared/Microsoft.AspNetCore.App/10.0.12') and !Exists('$(ProgramW6432)/dotnet/shared/Microsoft.NETCore.App/10.0.12') and Exists('$(ProgramW6432)/dotnet/shared/Microsoft.NETCore.App/10.0.10') and Exists('$(ProgramW6432)/dotnet/shared/Microsoft.AspNetCore.App/10.0.10')">
+    <RuntimeFrameworkVersion>10.0.10</RuntimeFrameworkVersion>
+    <RollForward>Disable</RollForward>
+  </PropertyGroup>
+</Project>

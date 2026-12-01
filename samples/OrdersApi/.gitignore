@@ -1,0 +1,4 @@
+bin/
+obj/
+orders-demo.db*
+telemetry-demo.db*

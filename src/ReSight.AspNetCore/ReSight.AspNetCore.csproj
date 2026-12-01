@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackageId>ReSight.AspNetCore</PackageId>
+    <Version>0.1.0-local.34</Version>
+    <Authors>Joever E. Monceda;ReSight contributors</Authors>
+    <Description>Self-hosted ASP.NET Core request tracing, SQL Server storage, an embedded application map and email alerts.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>resight-icon.png</PackageIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.6" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="9.0.21" />
+    <EmbeddedResource Include="Sql/*.sql;Dashboard/*" />
+    <EmbeddedResource Include="../../branding/resight-icon.png" LogicalName="ReSight.AspNetCore.Brand.Icon.png" />
+    <None Include="../../branding/resight-icon.png" Pack="true" PackagePath="/" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

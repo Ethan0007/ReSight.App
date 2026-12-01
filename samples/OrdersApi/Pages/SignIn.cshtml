@@ -1,0 +1,68 @@
+@page
+@model OrdersApi.Pages.SignInModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in to Orders</title>
+    <link rel="icon" type="image/png" href="@ReSight.AspNetCore.ReSightDashboard.IconDataUrl" />
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: 24px 16px;
+            background: #f2f5fa;
+            color: #182d47;
+            font: 16px/1.5 Inter, "Segoe UI", sans-serif;
+        }
+        main {
+            width: min(100%, 410px);
+            padding: clamp(24px, 5vw, 40px);
+            border: 1px solid #dce5ef;
+            border-radius: 16px;
+            background: white;
+            box-shadow: 0 8px 32px rgba(30, 55, 86, .07);
+        }
+        header { text-align: center; margin-bottom: 26px; }
+        .brand { display: inline-flex; align-items: center; gap: 7px; font-weight: 650; }
+        h1 { margin: 12px 0 0; font-size: 28px; line-height: 1.2; letter-spacing: -.035em; }
+        form { display: grid; gap: 18px; }
+        .field { display: grid; gap: 6px; }
+        label { font-size: 14px; font-weight: 600; }
+        input:not([type=hidden]), button {
+            width: 100%;
+            min-height: 46px;
+            border-radius: 8px;
+            font: inherit;
+        }
+        input:not([type=hidden]) { padding: 9px 12px; border: 1px solid #b9c9db; color: inherit; }
+        button { margin-top: 4px; border: 0; background: #0a60cb; color: white; font-weight: 650; cursor: pointer; }
+        button:hover { background: #084faa; }
+        :is(input, button):focus-visible { outline: 3px solid #3076ce; outline-offset: 2px; }
+        .validation-summary-valid { display: none; }
+        .validation-summary-errors { padding: 10px 12px; border-radius: 7px; background: #fff0f1; color: #9b2432; }
+        .validation-summary-errors ul { margin: 0; padding: 0; list-style: none; }
+    </style>
+</head>
+<body>
+    <main aria-labelledby="sign-in-heading">
+        <header>
+            <div class="brand"><img src="@ReSight.AspNetCore.ReSightDashboard.IconDataUrl" width="28" height="28" alt="" /> ReSight</div>
+            <h1 id="sign-in-heading">Sign in to Orders</h1>
+        </header>
+        <form method="post">
+            <div asp-validation-summary="All" role="alert"></div>
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div class="field"><label asp-for="Username"></label><input asp-for="Username" autocomplete="username" required /></div>
+            <div class="field"><label asp-for="Password"></label><input name="Password" id="Password" type="password" autocomplete="current-password" required /></div>
+            <button type="submit">Sign in</button>
+        </form>
+    </main>
+</body>
+</html>
