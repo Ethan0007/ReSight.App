@@ -2,7 +2,7 @@
 
 Use ReSight to follow a request through your ASP.NET Core app, see which SQL or HTTP calls it made, and open the trace when something fails.
 
-![Example trace of GET /demo/quote. The shipping HTTP call runs inside the Orders API request.][trace-illustration]
+![Illustrative API trace. A client calls an application, which spends 26 of its 40 milliseconds calling an external HTTP service before returning HTTP 200.][trace-illustration]
 
 [Run the sample](#run-the-sample) · [Use the dashboard](#use-the-dashboard) · [Add ReSight to your app](#add-resight-to-your-own-app) · [Configure capture](#choose-what-to-capture) · [Set up email alerts](#set-up-email-alerts) · [Publish test results](#publish-existing-ci-test-results)
 
@@ -22,15 +22,20 @@ Open [the dashboard](https://localhost:7284/ReSight.html) and sign in as `orders
 Get-Content (Join-Path $env:LOCALAPPDATA 'DotSight/OrdersApi/orders-admin.txt')
 ~~~
 
-## Trace your first request
+## Trace a request in the sample
 
 1. While signed in, open [the shipping quote](https://localhost:7284/demo/quote) in a new tab. The Orders API makes an outgoing HTTP call to get the quote.
 2. Return to **Application map**, choose **Today**, and make sure **Live** is on. Select the line from **OrdersApi** to **Local shipping service**. Its label shows the average duration and call count. The matching calls appear on the right.
 3. Open a row’s **Actions** icon to see **Trace details**. Compare the duration of the incoming request with the time spent calling shipping.
 
-![Intelligent view of the sample app. Callers appear on the left, OrdersApi in the center, and its shipping and SQL Server dependencies on the right.][map-screenshot]
-
 ## Use the dashboard
+
+Your map uses the names and routes recorded by your application. In this example playback, `POST /api/sync` returns HTTP 503. The latest-request orb turns red. Selecting it opens the trace and its warning log.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Ethan0007/ReSight.App/main/docs/images/application-map.png">
+  <img src="https://raw.githubusercontent.com/Ethan0007/ReSight.App/main/docs/images/application-map.gif" alt="Application map playback. A request to POST /api/sync fails, the orb turns red, and Trace details shows HTTP 503 and a warning from the application.">
+</picture>
 
 Expand the left sidebar to see the tab names. Use **Period** to choose **Today**, the last **7**, **15** or **30** days, or **Custom dates**. **Tests** uses the deployed build ID. In the sample, **Sign out** is at the bottom of the sidebar.
 
@@ -38,8 +43,8 @@ Expand the left sidebar to see the tab names. Use **Period** to choose **Today**
 | --- | --- | --- |
 | Find one request | **All requests** | Enter part of the route or the full trace ID in **Find**. Open **Actions** to see its timeline, HTTP result, duration and related calls. Choose **Load more** for the next page. |
 | Compare endpoints | **Endpoints** | Compare **Requests**, **Failed** and **Avg. duration**, then open **Actions** on a route. ReSight discovers registered ASP.NET Core routes even before they receive traffic. |
-| Inspect a database or HTTP dependency | **Integrations** | While signed in, open [order 1](https://localhost:7284/orders/1) to generate a SQL read, or [the quote](https://localhost:7284/demo/quote) to generate an HTTP call. Open the dependency’s **Actions**, then choose a call to inspect its trace. |
-| Diagnose a failure | **Failures** | Open [a missing order](https://localhost:7284/orders/404404) for a 404, or [the exception demo](https://localhost:7284/demo/exception) for a backend exception. Open **Actions**. An observed exception includes its type and a safe summary even when the app did not log it. |
+| Inspect a database or HTTP dependency | **Integrations** | Select the database or external service, open its **Actions**, then choose a call to inspect its trace. To try a SQL dependency in the sample, open [order 1](https://localhost:7284/orders/1) while signed in. |
+| Diagnose a failure | **Failures** | Open **Actions** on a failed request to see its HTTP result. Captured exceptions include their type and a safe summary. Try [the exception demo](https://localhost:7284/demo/exception) in the sample. |
 | Find logs for a request | **Logs** | Search for a trace ID or logger category. The checkout example below emits a warning under `Orders.Checkout`. Open **Actions** to see the log alongside the request that produced it. |
 
 ### Arrange the map and watch traffic
@@ -64,7 +69,7 @@ dotnet package add ReSight.AspNetCore --version 0.1.0-local.34
 
 ### Register storage and email before building the app
 
-In `Program.cs`, import `ReSight.AspNetCore`. After registering your SQL Server context, add the block below before `builder.Build()`. It uses the existing `OrdersDbContext` by default. To store telemetry separately, set `ConnectionStrings__ReSight` to an existing SQL Server database where the app can create its schema and tables. The same block reads the SMTP settings used by email alerts.
+In `Program.cs`, import `ReSight.AspNetCore`. After registering your SQL Server context, add the block below before `builder.Build()`. Replace the sample’s `OrdersDbContext` with your app’s context type. To store telemetry separately, set `ConnectionStrings__ReSight` to an existing SQL Server database where the app can create its schema and tables. The same block reads the SMTP settings used by email alerts.
 
 ~~~csharp
 builder.Services.AddReSight(options =>
@@ -180,6 +185,5 @@ dotnet tool install ReSight.TestReporter --version 0.1.0-local.34 --tool-path ./
 Software engineer **Joever E. Monceda** · [MIT license](LICENSE)
 
 [trace-illustration]: https://raw.githubusercontent.com/Ethan0007/ReSight.App/main/docs/images/request-trace.svg
-[map-screenshot]: https://raw.githubusercontent.com/Ethan0007/ReSight.App/main/docs/images/orders-application-map.png
 [test-result-flow]: https://raw.githubusercontent.com/Ethan0007/ReSight.App/main/docs/images/test-result-flow.svg
 
