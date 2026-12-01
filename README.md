@@ -2,7 +2,10 @@
 
 ReSight shows what happens when a request reaches your ASP.NET Core app. Open a request to see its response, how long it took, and which databases or services it called.
 
-![A request from a client passes through an application to an HTTP service and a SQL database.][trace-illustration]
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Ethan0007/ReSight.App/main/docs/images/request-trace-still.png">
+  <img src="https://raw.githubusercontent.com/Ethan0007/ReSight.App/main/docs/images/request-trace.svg" alt="A browser, mobile app, or another system calls the application. The 40 ms request includes a 26 ms HTTP call and a 5 ms SQL query.">
+</picture>
 
 ## 1. Install ReSight
 
@@ -103,6 +106,4 @@ LinkedIn · [Joever Monceda](https://www.linkedin.com/in/joever-monceda-55242779
 Medium · [Joever Monceda’s starter kit article](https://medium.com/@joever.monceda/new-net-core-vuejs-vuex-router-webpack-starter-kit-e94b6fdb7481)<br>
 Twitter · [@\_EthanHunt07](https://twitter.com/_EthanHunt07)<br>
 Facebook · [Ethan Hunt’s starter kit post](https://m.facebook.com/groups/215192935559397?view=permalink&id=688430418235644)
-
-[trace-illustration]: https://raw.githubusercontent.com/Ethan0007/ReSight.App/main/docs/images/request-trace.svg
 
