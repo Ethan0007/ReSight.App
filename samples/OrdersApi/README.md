@@ -55,7 +55,7 @@ dotnet test samples/tests/Orders.Unit --logger "trx;LogFileName=unit.trx" --resu
 dotnet test samples/tests/Orders.Integration --logger "trx;LogFileName=integration.trx" --results-directory artifacts/test-results
 ~~~
 
-The development dashboard uses the local build label `orders-demo-local`. Publish the saved files with the [local reporter](../../README.md#publish-existing-ci-test-results), one with `--kind unit --suite Orders.Unit` and the other with `--kind integration --suite Orders.Integration`. Both should use the same build label and run ID. CI deployments should pass an immutable artifact ID.
+The development dashboard uses the local build label `orders-demo-local`. Publish the saved files with the [local reporter](../../docs/configuration.md#publish-existing-ci-test-results), one with `--kind unit --suite Orders.Unit` and the other with `--kind integration --suite Orders.Integration`. Both should use the same build label and run ID. CI deployments should pass an immutable artifact ID.
 
 To browse the sample data in Visual Studio, open **View → SQL Server Object Explorer** and expand **(localdb)\MSSQLLocalDB → Databases → DotSightOrdersDemo → Tables**. If the instance is missing, use **Add SQL Server** with Windows Authentication. Right-click `dbo.Orders` or `ds.Telemetry` and select **View Data**.
 

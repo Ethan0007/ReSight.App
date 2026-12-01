@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 228" width="1024" height="228" role="img" aria-labelledby="title desc">
+  <title id="title">Inside a shipping quote</title>
+  <desc id="desc">An illustrative timeline for GET /demo/quote in the Orders API. The outgoing call to /demo/shipping starts after the request begins and completes before the API returns 200 OK.</desc>
+  <defs>
+    <linearGradient id="panel" x2="1" y2=".4" gradientUnits="objectBoundingBox">
+      <stop stop-color="#101a34"/>
+      <stop offset="1" stop-color="#0c242c"/>
+    </linearGradient>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#a2bcd8" opacity=".14"/>
+    </pattern>
+  </defs>
+  <rect width="1024" height="228" rx="10" fill="url(#panel)"/>
+  <rect width="395" height="228" rx="10" fill="url(#dots)"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <g transform="translate(32 29)" aria-hidden="true">
+      <path d="M5 2h14a11 11 0 0 1 0 22H5M0 13h14" fill="none" stroke="#94acff" stroke-width="4"/>
+      <circle cx="16" cy="13" r="3.3" fill="#ff656f"/>
+    </g>
+    <text x="73" y="47" font-size="15" font-weight="600" fill="#d0dcf8">ReSight</text>
+    <text x="30" y="115" fill="#f7faff" font-size="41" font-weight="700" letter-spacing="-1.4">Inside a request</text>
+    <text x="32" y="151" fill="#c6d5e5" font-size="18">A shipping quote in the Orders API</text>
+    <path d="M32 188h24" stroke="#6de2d1" stroke-width="3"/>
+    <text x="68" y="193" fill="#b0c4d7" font-size="12" letter-spacing="1.6" font-weight="600">EXAMPLE TRACE</text>
+
+    <rect x="395" y="23" width="604" height="182" rx="7" fill="#0b1726" stroke="#395162"/>
+    <text x="416" y="56" font-family="Consolas, monospace" font-size="19" font-weight="600" fill="#f1f7ff">GET /demo/quote</text>
+    <circle cx="916" cy="50" r="4" fill="#70e3cb"/>
+    <text x="929" y="55" font-family="Consolas, monospace" font-size="13" fill="#9be8d8">200 OK</text>
+    <path d="M396 70h602" stroke="#304351"/>
+    <g stroke="#2c404f" stroke-dasharray="2 5">
+      <path d="M572 83v84m194-84v84m194-84v84"/>
+    </g>
+    <text x="416" y="108" font-size="16" fill="#dce6f4">Orders API</text>
+    <path d="M424 121v21h10" fill="none" stroke="#657d91" stroke-width="1.5"/>
+    <text x="441" y="148" font-size="16" fill="#c9d8e9">Shipping HTTP</text>
+    <rect x="572" y="94" width="388" height="16" rx="3" fill="#97afff"/>
+    <rect x="632" y="134" width="249" height="16" rx="3" fill="#66dccc"/>
+    <g fill="#a9bbcc" font-family="Consolas, monospace" font-size="13">
+      <text x="572" y="186" text-anchor="middle">0 ms</text>
+      <text x="766" y="186" text-anchor="middle">20 ms</text>
+      <text x="960" y="186" text-anchor="middle">40 ms</text>
+    </g>
+  </g>
+</svg>

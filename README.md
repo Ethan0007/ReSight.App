@@ -1,74 +1,80 @@
 # ReSight
 
-ReSight is a self-hosted telemetry library for ASP.NET Core on .NET 10. Open its application map to follow a request from its caller through your service to SQL Server or an outgoing HTTP call. Select a request to inspect its duration, response status and captured exceptions.
+Use ReSight to follow a request through your ASP.NET Core app, see which SQL or HTTP calls it made, and open the trace when something fails.
 
-**Software engineer** — Joever E. Monceda  
-**License** — [MIT](LICENSE)
+![Example trace of GET /demo/quote. The shipping HTTP call runs inside the Orders API request.][trace-illustration]
 
 ## Run the sample
 
-On Windows with the .NET 10 SDK and SQL Server Express LocalDB installed, run `.\Build-Local.ps1` from the repository root. It creates the local NuGet packages in `artifacts/feed` and restores the Orders API sample against that feed.
+On Windows, install the .NET 10 SDK and SQL Server Express LocalDB. Clone this repository and run the following command from its root. The sample uses the ReSight NuGet package included in `artifacts/feed`.
 
-Open [ReSight.sln](ReSight.sln) in Visual Studio, select **OrdersApi** as the startup project and run the **OrdersApi** launch profile. Sign in at [the local dashboard](https://localhost:7284/ReSight.html). The [sample guide](samples/OrdersApi/README.md) explains how to retrieve your local account password and generate requests.
+~~~powershell
+dotnet run --project samples/OrdersApi --launch-profile OrdersApi
+~~~
 
-## Packages
+You can also open [ReSight.sln](ReSight.sln) in Visual Studio and start **OrdersApi**. On first launch, the sample creates its local database and a development account.
 
-| Package | Purpose |
-| --- | --- |
-| `ReSight.AspNetCore` | Adds request capture, SQL Server storage, the dashboard and email alerts to your app. |
-| `ReSight.TestReporter` | Provides the `resight-publish-tests` command for uploading existing CI test results. |
+Open [the dashboard](https://localhost:7284/ReSight.html) and sign in as `orders-admin`. To get your generated password, run this command in a second PowerShell window.
 
-The library stores telemetry and dashboard data in `ds.Telemetry`, `ds.Metadata`, `ds.AlertState`, `ds.EmailOutbox` and `ds.TestRun`.
+~~~powershell
+Get-Content (Join-Path $env:LOCALAPPDATA 'DotSight/OrdersApi/orders-admin.txt')
+~~~
 
-## Upgrading from the DotSight local preview
+## Trace your first request
 
-Replace the package reference with `ReSight.AspNetCore`, import `ReSight.AspNetCore`, and use `AddReSight()` and `UseReSightView()`. The default dashboard path is `/ReSight.html`. Register the `ReSightAdmin` authorization policy or pass the name of your existing policy to `UseReSightView`.
+1. While signed in, open [the shipping quote](https://localhost:7284/demo/quote) in a new tab. The Orders API makes an outgoing HTTP call to get the quote.
+2. Return to **Application map**, choose **Today**, and make sure **Live** is on. Select the line from **OrdersApi** to **Local shipping service**. Its label shows the average duration and call count. The matching calls appear on the right.
+3. Open a row’s **Actions** icon to see **Trace details**. Compare the duration of the incoming request with the time spent calling shipping.
 
-Before starting the renamed app, move your `DotSight` configuration section and environment settings to `ReSight` (including dashboard access, SMTP and test publishing). If you use a dedicated connection string, rename its key to `ConnectionStrings:ReSight` and keep its value. Use the same application name, environment and database to read existing telemetry. For CI, install `ReSight.TestReporter` and switch to `resight-publish-tests` and the `RESIGHT_` environment variable prefix.
+![Intelligent view of the sample app. Callers appear on the left, OrdersApi in the center, and its shipping and SQL Server dependencies on the right.][map-screenshot]
 
-## Register the library
+To try a database trace, open [order 1](https://localhost:7284/orders/1). To inspect an error, open [the exception demo](https://localhost:7284/demo/exception), then choose **Failures** and open the request’s **Actions**. The trace shows the exception type and a safe summary.
 
-Call builder.Services.AddReSight() after registering a SQL Server DbContext. A single context is discovered automatically. With multiple contexts choose options.Storage.UseDbContext<T>(), or use options.Storage.UseConnectionString(ReSightDatabaseProvider.SqlServer, connectionString). Set ReSight:ApplicationName to a stable identifier across replicas. Use a different application name or environment to isolate telemetry. The SQL database must already exist and the account must be able to create the ds schema, tables and indexes during installation. Schema upgrades use a database application lock.
+## How it works
 
-Use app.UseReSightView(view => view.AuthorizationPolicy = "ReSightAdmin") after authentication and authorization. The host must define this policy. Omitting the call keeps capture and alerts active. The page and APIs are served from the same protected route. State changes require an antiforgery token.
+- **Capture.** ReSight records the route, status, duration and trace ID of incoming requests. It uses the trace ID to link outgoing `HttpClient` and SQL Server calls to the request that made them.
+- **Store.** A background worker writes telemetry in batches to the `ds` schema in your SQL Server database. Request bodies are excluded by default. For a selected endpoint, you can allowlist individual fields.
+- **Explore.** The map groups calls for the selected period. Select a node or connection to inspect individual events. Choose **View → Intelligent** to see response codes, the slowest endpoints and recent failures.
 
-## Captured data
+## Add ReSight to your own app
 
-The library collects HTTP method, route template, final response status, duration and trace identifiers. SQL Server operations through Microsoft.Data.SqlClient and outgoing System.Net.Http calls made inside a request are linked to that request. Browser and upstream caller labels reflect request metadata. Browser page timing, SMTP commands and providers using other transports need separate instrumentation. Database text, query strings, headers, cookies and unstructured log messages are excluded. Captured ILogger events include category, severity, event ID and exception type. Configure ReSight:MinimumLogLevel (default Warning) and ReSight:RetentionDays (default 30). For selected minimal API endpoints, WithReSightRequestFields accepts explicitly allowed scalar properties of a parameter marked [FromBody]. Review allowlisted fields for personal data before enabling them.
+Clone this repository and add the absolute path to its [artifacts/feed](artifacts/feed) directory as a NuGet source alongside nuget.org. From your .NET 10 app’s project directory, install the library.
 
-Trace details shows the CLR exception type and a built-in summary when an exception reaches the request pipeline or an ASP.NET Core exception handler observed by ReSight. Capture works independently of log levels. ReSight stores only the type in the nullable ExceptionType column of ds.Telemetry. Raw exception messages, inner exceptions, stack traces and Exception.Data are excluded. Exceptions caught and handled privately inside application code are outside request-level capture.
+~~~powershell
+dotnet package add ReSight.AspNetCore --version 0.1.0-local.34
+~~~
 
-## Email alerts
+In `Program.cs`, use your existing authentication and SQL Server setup. The example grants dashboard access to users in the `TelemetryAdmin` role.
 
-For authenticated SMTP, configure `ReSight:Email:Host`, `Port`, `From`, `UseStartTls=true` and `RequireAuthentication=true` on the server. Supply the username and password through the process environment variables `ReSight__Email__Username` and `ReSight__Email__Password`. The sample passes both environment values to `email.UseCredentials(username, password)` inside `UseSmtp`. Hosts can also use the default lookup of those same environment variables. Restart each instance after changing its credentials. Configure the trusted SMTP host and port on the backend as well. The dashboard shows the sender settings and allows changing the sender address. Anonymous relay deployments can edit the connection in the dashboard.
+~~~csharp
+using ReSight.AspNetCore;
 
-In Alerts, select an endpoint or all endpoints, status family, rolling window, threshold, cooldown and recipients. Evaluation uses incoming request status and ingestion time per service and endpoint. Opening an alert and queuing its recipients happen in one SQL transaction. Delivery uses leases, retries and a bounded send timeout. SMTP acceptance followed by a worker crash can cause duplicate delivery. Applications can supply their own IReSightEmailSender through options.Alerts.UseEmailSender<T>().
+// Before builder.Build(), after registering your SQL Server DbContext
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("ReSightAdmin", policy => policy.RequireRole("TelemetryAdmin"));
+builder.Services.AddReSight();
 
-Capture is buffered in memory and avoids synchronously writing to SQL on request threads. A bounded buffer can drop observations under load or during outages; the dashboard shows this count for the current instance. An abrupt process termination can lose unflushed observations.
+// After builder.Build(), in the app's middleware pipeline
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseReSightView(view => view.AuthorizationPolicy = "ReSightAdmin");
+~~~
+
+Open `/ReSight.html` on your app. ReSight can use a single registered SQL Server context or a dedicated `ConnectionStrings:ReSight`. The database must exist and the account needs permission to create the ReSight schema and tables. [Database and dashboard configuration](samples/OrdersApi/README.md#database-and-dashboard-configuration)
+
+## Set up email alerts
+
+Configure your SMTP sender on the server. In **Alerts → New rule**, choose an endpoint, a status family such as **5xx**, a threshold, a time window and recipients. Use **Send test email** to check delivery. [Sample SMTP setup](samples/OrdersApi/README.md#configure-alerts)
 
 ## Publish existing CI test results
 
-Open **Quality → Tests** to see results for the build serving the dashboard. The publisher reads TRX artifacts produced by your existing unit and integration jobs. Installing ReSight or opening the dashboard never starts a test run.
+Point `ReSight.TestReporter` at the TRX file your CI job already produces. Give the publisher and the deployed app the same build ID, then open **Quality → Tests** to see that build’s unit and integration results. [Publisher setup and command](docs/configuration.md#publish-existing-ci-test-results)
 
-1. Set `ReSight__Tests__BuildId` on the application to the immutable ID of the deployed artifact. Pass that same ID to the publisher. An artifact digest or a commit SHA plus build number works across deployment promotions.
-2. Optionally declare expected suites in host configuration, for example `"Tests": { "Suites": { "Orders.Unit": "Unit", "Orders.Integration": "Integration" } }` under `ReSight`. Use the same suite names and kinds when publishing. A configured suite shows **No report for build** until a matching report arrives. **Unknown** means ReSight has insufficient evidence to determine the result.
-3. Generate a random secret and supply the same value through the server's `ReSight__Tests__PublishToken` and the CI secret `RESIGHT_PUBLISH_TOKEN`. Publishing is disabled until the server has a token. Use a reachable HTTPS dashboard address and configure trusted forwarded headers if TLS terminates at a reverse proxy.
-4. Install the publisher from your local feed on the CI agent. From this repository root, run the following commands in PowerShell. The publish example assumes the existing job has saved `TestResults/unit.trx` and supplies `BUILD_ID` and `CI_RUN_ID` as environment variables.
+![Your CI job writes a TRX file. ReSight.TestReporter sends the results and build ID to the dashboard over HTTPS.][test-result-flow]
 
-~~~powershell
-dotnet tool install ReSight.TestReporter --version 0.1.0-local.34 --tool-path ./.tools --configfile ./NuGet.Config
-./.tools/resight-publish-tests --url https://localhost:7284/ReSight.html --build $env:BUILD_ID --run $env:CI_RUN_ID --environment CI --suite Orders.Unit --kind unit --trx ./TestResults/unit.trx
-~~~
+Software engineer **Joever E. Monceda** · [MIT license](LICENSE)
 
-Run the publish step after the existing test step, including when that step fails and produces a TRX file. Preserve the original test exit status and deployment gates. If your runner currently emits console output only, enable its TRX reporter on that same invocation. For VSTest, add `--logger trx` to the existing test command. For Microsoft.Testing.Platform with the TRX report extension, use `--report-trx`.
-
-The publisher uses the CI agent's trusted certificates. For a private CA or a local self-signed development certificate, set `RESIGHT_CA_CERTIFICATE` to the path of its public certificate on the agent. This trust setting is scoped to the publisher process. HTTPS hostname and validity checks still apply.
-
-Publish each suite separately and classify it explicitly with `--kind unit` or `--kind integration`. Repeat `--trx` to combine separate report files belonging to one suite and attempt. Reposting the same report is safe. Supply a new `--attempt` for a real rerun, and an optional `--report-url` for a permanent HTTPS link to CI. Only publish from trusted CI jobs. Use a link without embedded credentials or access tokens.
-
-**Deployed build** shows the latest reported result for each matching suite. **Report history** includes earlier builds and attempts, 25 per page. Open a row's **Actions** to see counts, duration, the original test environment and up to 50 distinct failed method names when available. The reporter omits test arguments, output, attachments and stack traces. Reports persist separately from telemetry retention in `ds.TestRun`. Deployments with the same application name, service name and ReSight database share reports. With separate databases, publish the saved artifact to each destination that needs it.
-
-## Package locally
-
-Run ./Build-Local.ps1 from PowerShell to build, pack and restore the sample using the workspace feed. Use a new local version when publishing modified package contents, then update the sample PackageReference to match. Nothing is pushed to a public registry.
+[trace-illustration]: https://raw.githubusercontent.com/Ethan0007/ReSight.App/main/docs/images/request-trace.svg
+[map-screenshot]: https://raw.githubusercontent.com/Ethan0007/ReSight.App/main/docs/images/orders-application-map.png
+[test-result-flow]: https://raw.githubusercontent.com/Ethan0007/ReSight.App/main/docs/images/test-result-flow.svg
 

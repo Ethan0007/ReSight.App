@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 166" width="960" height="166" role="img" aria-labelledby="title desc">
+  <title id="title">From an existing CI test run to the deployed build</title>
+  <desc id="desc">Your CI test job writes a TRX file. ReSight.TestReporter reads it and sends a summary over HTTPS with the build ID. The dashboard matches that ID to the deployed build in Quality, Tests.</desc>
+  <rect width="960" height="166" rx="8" fill="#0e1e2d"/>
+  <g fill="none" stroke="#486679" stroke-width="1.5">
+    <path d="M85 47h247m-6-5 6 5-6 5m65-5h255m-6-5 6 5-6 5"/>
+  </g>
+  <g font-family="Consolas, monospace" font-size="14" fill="#b7c9d7" text-anchor="middle">
+    <text x="209" y="35">.trx</text>
+    <text x="521" y="35">HTTPS + build ID</text>
+  </g>
+  <g stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <g transform="translate(52 47)" stroke="#a4b9ff">
+      <circle r="23" fill="#202d48" stroke-width="1"/>
+      <path d="M-11-8h22V8h-22zM-7-3l4 3-4 3m7 0h5" stroke-width="1.8"/>
+    </g>
+    <g transform="translate(362 47)" stroke="#77dacc">
+      <circle r="23" fill="#15383c" stroke-width="1"/>
+      <path d="M-8-11H3l5 5v5M3-11v6h5M-8-11v22H0M-1 5h13m-4-4 4 4-4 4" stroke-width="1.8"/>
+    </g>
+    <g transform="translate(676 47)" stroke="#ffc38e">
+      <circle r="23" fill="#37312e" stroke-width="1"/>
+      <path d="M-11-9h22V8h-22zM-11-4h22M-5 2l3 3 6-6" stroke-width="1.8"/>
+    </g>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <g fill="#f3f7fb" font-size="22" font-weight="600">
+      <text x="29" y="104">CI test job</text>
+      <text x="339" y="104">ReSight.TestReporter</text>
+      <text x="653" y="104">Quality → Tests</text>
+    </g>
+    <g fill="#c1d1de" font-size="16">
+      <text x="29" y="135">Runs your tests and saves results.</text>
+      <text x="339" y="135">Reads and publishes the results.</text>
+      <text x="653" y="135">Shows suites for the deployed build.</text>
+    </g>
+  </g>
+</svg>
