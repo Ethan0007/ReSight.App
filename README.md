@@ -17,13 +17,40 @@ dotnet package add ReSight --version 0.1.0
 
 ## 2. Connect your database
 
-In `Program.cs`, add `using ReSight.AspNetCore;` at the top. Register ReSight before `builder.Build()`.
+ReSight stores telemetry in an existing SQL Server database. In `Program.cs`, add `using ReSight.AspNetCore;` at the top and register ReSight once, before `builder.Build()`. Choose the example that fits your app.
+
+**Use your app’s connection string.** If your app already has a connection called `DefaultConnection`, read it by name. Replace `DefaultConnection` with your app’s actual key.
 
 ~~~csharp
-builder.Services.AddReSight();
+builder.Services.AddReSight(options =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+        ?? throw new InvalidOperationException("DefaultConnection is missing.");
+    options.Storage.UseConnectionString(ReSightDatabaseProvider.SqlServer, connectionString);
+});
 ~~~
 
-If your app has one SQL Server `DbContext`, ReSight uses that database. Otherwise, set `ConnectionStrings__ReSight` to an existing SQL Server database in your hosting settings. ReSight creates its own telemetry tables there on startup. [Storage options](https://github.com/Ethan0007/ReSight.App/blob/main/docs/configuration.md#register-the-library)
+For example, a Windows app using LocalDB can put this in `appsettings.Development.json`. Replace `MyApp` with the name of an existing database.
+
+~~~json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=(localdb)\\MSSQLLocalDB;Database=MyApp;Integrated Security=True"
+  }
+}
+~~~
+
+In production, supply the SQL Server connection string through your host’s secret settings as `ConnectionStrings__DefaultConnection`. The same C# reads it. To give ReSight its own database, use `ReSight` as the key in the C# example and set `ConnectionStrings__ReSight` in the host.
+
+**Use a registered Entity Framework Core context.** If your app already uses SQL Server through EF Core, replace `AppDbContext` with your context type. ReSight reuses its connection.
+
+~~~csharp
+builder.Services.AddReSight(options => options.Storage.UseDbContext<AppDbContext>());
+~~~
+
+**Automatic setup** also works with `builder.Services.AddReSight();`. ReSight first checks for a connection string named `ReSight`. If that key is absent and the app has exactly one registered `DbContext`, ReSight uses it when its provider is SQL Server.
+
+On startup, ReSight creates or updates its own tables in the `ds` schema. The database must already exist, and the app’s database account needs permission to create that schema, tables and indexes. [Storage options](https://github.com/Ethan0007/ReSight.App/blob/main/docs/configuration.md#register-the-library)
 
 ### Optional email alerts with UseSmtp
 
