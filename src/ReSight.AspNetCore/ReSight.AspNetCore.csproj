@@ -4,8 +4,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <PackageId>ReSight</PackageId>
-    <Version>0.1.0</Version>
-    <Authors>Joever E. Monceda;ReSight contributors</Authors>
+    <Version>0.1.1</Version>
+    <Authors>Joever E. Monceda</Authors>
     <Description>Self-hosted ASP.NET Core request tracing, SQL Server storage, an embedded application map and email alerts.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>

@@ -84,7 +84,7 @@ Expand the left sidebar to see the tab names. Use **Period** to choose **Today**
 Clone this repository and add the absolute path to its [artifacts/feed](artifacts/feed) directory as a NuGet source alongside nuget.org. From your .NET 10 app’s project directory, install the library.
 
 ~~~powershell
-dotnet package add ReSight --version 0.1.0
+dotnet package add ReSight --version 0.1.1
 ~~~
 
 ### Register storage and email before building the app
@@ -206,7 +206,7 @@ dotnet "$reporter" --url $env:DASHBOARD_URL --build $env:BUILD_ID --run $env:CI_
 
 [![MIT license](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Ethan0007/ReSight.App/blob/main/LICENSE)
 
-Copyright © 2026 [Joever E. Monceda](https://github.com/Ethan0007) and ReSight contributors.
+Copyright © 2026 [Joever E. Monceda](https://github.com/Ethan0007) (ReSight Creator).
 
 LinkedIn · [Joever Monceda](https://www.linkedin.com/in/joever-monceda-55242779/)<br>
 Medium · [Joever Monceda’s starter kit article](https://medium.com/@joever.monceda/new-net-core-vuejs-vuex-router-webpack-starter-kit-e94b6fdb7481)<br>

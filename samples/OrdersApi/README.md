@@ -22,7 +22,7 @@ For a different app, register the feed alongside nuget.org in the app's NuGet co
 
 ~~~powershell
 dotnet nuget add source "<absolute path to artifacts/feed>" --name "ReSight local" --configfile NuGet.Config
-dotnet package add ReSight --version 0.1.0
+dotnet package add ReSight --version 0.1.1
 ~~~
 
 Use a trusted development HTTPS certificate for normal browser sessions. On this workstation, a project user setting selects the matching installed .NET and ASP.NET Core 10.0.10 runtime pair. If Visual Studio reports that port 7284 is occupied, use the running dashboard or stop that sample process before starting another.
