@@ -6,7 +6,15 @@ Use the three controls in the lower-right corner of either application map to fi
 
 ## Development sign-in
 
-Follow the [dashboard portal sign-in steps](../../README.md#open-the-dashboard-portal) to supply your own username and password privately and start the sample. Open [https://localhost:7284/ReSight.html](https://localhost:7284/ReSight.html) and sign in with that account. The development sample provisions the account in the default Windows LocalDB database and grants it the `TelemetryAdmin` role.
+From the repository root, enter your own sample credentials at the masked prompts in PowerShell 7.2 or later. Keep them in your password manager and out of source control.
+
+~~~powershell
+$env:Demo__AdminUsername = Read-Host 'Choose your dashboard username' -MaskInput
+$env:Demo__AdminPassword = Read-Host 'Enter your dashboard password' -MaskInput
+dotnet run --project samples/OrdersApi --launch-profile OrdersApi
+~~~
+
+Open the HTTPS address printed at startup and append `/ReSight.html`. The supplied profile uses [https://localhost:7284/ReSight.html](https://localhost:7284/ReSight.html). If you change the launch profile or choose another available port, use the address shown for that run in the examples below. Sign in with the credentials you chose. The development sample provisions the account in the default Windows LocalDB database and grants it the `TelemetryAdmin` role.
 
 Choose **Sign out** at the bottom of the sidebar to end the Orders session and return to sign-in. On a phone, expand the menu first. The circular-arrow button in the header refreshes the current view. The sample configures the optional `view.SignOut` handler in `Program.cs` and ReSight invokes it through an antiforgery-protected POST.
 
