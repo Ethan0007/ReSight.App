@@ -9,7 +9,7 @@ ReSight shows what happens when a request reaches your ASP.NET Core app. Open a 
 
 ## 1. Install ReSight
 
-For an existing .NET 10 web app, install ReSight from the directory containing its `.csproj` once version 0.1.0 is available on nuget.org.
+For an existing .NET 10 web app, run this command from the directory containing its `.csproj`.
 
 ~~~sh
 dotnet package add ReSight --version 0.1.0
@@ -102,8 +102,5 @@ Call an endpoint in your app. In **Application map**, select a connection to see
 
 Copyright © 2026 [Joever E. Monceda](https://github.com/Ethan0007) (ReSight Creator).
 
-LinkedIn · [Joever Monceda](https://www.linkedin.com/in/joever-monceda-55242779/)<br>
-Medium · [Joever Monceda’s starter kit article](https://medium.com/@joever.monceda/new-net-core-vuejs-vuex-router-webpack-starter-kit-e94b6fdb7481)<br>
-Twitter · [@\_EthanHunt07](https://twitter.com/_EthanHunt07)<br>
-Facebook · [Ethan Hunt’s starter kit post](https://m.facebook.com/groups/215192935559397?view=permalink&id=688430418235644)
+[GitHub repository](https://github.com/Ethan0007/ReSight.App) · [Report an issue](https://github.com/Ethan0007/ReSight.App/issues) · [@\_EthanHunt07 on X](https://x.com/_EthanHunt07)
 

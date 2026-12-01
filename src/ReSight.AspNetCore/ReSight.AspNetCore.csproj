@@ -7,6 +7,11 @@
     <Version>0.1.0</Version>
     <Authors>Joever E. Monceda</Authors>
     <Description>Self-hosted ASP.NET Core request tracing, SQL Server storage, an embedded application map and email alerts.</Description>
+    <PackageProjectUrl>https://github.com/Ethan0007/ReSight.App</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Ethan0007/ReSight.App</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>aspnetcore;observability;telemetry;request-tracing;sql-server;dashboard</PackageTags>
+    <Copyright>Copyright © 2026 Joever E. Monceda (ReSight Creator)</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>resight-icon.png</PackageIcon>
@@ -21,7 +26,7 @@
     <EmbeddedResource Include="Sql/*.sql;Dashboard/*" />
     <EmbeddedResource Include="../../branding/resight-icon.png" LogicalName="ReSight.AspNetCore.Brand.Icon.png" />
     <None Include="../../branding/resight-icon.png" Pack="true" PackagePath="/" />
-    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../docs/nuget/README.md" Pack="true" PackagePath="/" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
     <None Update="ReSight.props" Pack="true" PackagePath="build/" />
   </ItemGroup>
