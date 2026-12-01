@@ -15,7 +15,7 @@ builder.Services.AddReSight(options =>
     if (telemetry is null)
         options.Storage.UseDbContext<OrdersDbContext>();
     else
-        options.Storage.UseConnectionString(ReSightDatabaseProvider.SqlServer, telemetry);
+        options.Storage.UseConnectionString(options.Storage.Provider, telemetry);
 
     var smtp = builder.Configuration.GetSection("ReSight:Email");
     options.Alerts.UseSmtp(email =>

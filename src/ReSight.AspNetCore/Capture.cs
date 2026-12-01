@@ -17,6 +17,7 @@ internal sealed class RequestSession(string trace, string span, string service, 
     internal static readonly AsyncLocal<RequestSession?> Current = new();
     internal string Trace { get; } = trace;
     internal string Span { get; } = span;
+    internal bool BelongsTo(CaptureBuffer owner) => ReferenceEquals(buffer, owner);
     internal string? Details { get; set; }
     internal string? ExceptionType { get; set; }
     internal bool Closed { get; set; }
@@ -79,7 +80,7 @@ internal sealed class RequestCapture(ReSightOptions options, CaptureBuffer buffe
     }
 }
 
-internal sealed class DependencyCapture(ReSightOptions options) : IDisposable, IObserver<DiagnosticListener>,
+internal sealed class DependencyCapture(ReSightOptions options, CaptureBuffer buffer) : IDisposable, IObserver<DiagnosticListener>,
     IObserver<KeyValuePair<string, object?>>
 {
     private readonly object gate = new();
@@ -95,12 +96,21 @@ internal sealed class DependencyCapture(ReSightOptions options) : IDisposable, I
             if (http is not null) return;
             http = new ActivityListener
             {
-                ShouldListenTo = s => s.Name == "System.Net.Http",
-                Sample = (ref ActivityCreationOptions<ActivityContext> _) => RequestSession.Current.Value is { Closed: false }
+                ShouldListenTo = s => s.Name is "System.Net.Http" or "Npgsql",
+                Sample = (ref ActivityCreationOptions<ActivityContext> _) => RequestSession.Current.Value is { Closed: false } session && session.BelongsTo(buffer)
                     ? ActivitySamplingResult.AllData : ActivitySamplingResult.None,
                 ActivityStopped = a =>
                 {
-                    if (RequestSession.Current.Value is not { Closed: false } s) return;
+                    if (RequestSession.Current.Value is not { Closed: false } s || !s.BelongsTo(buffer)) return;
+                    if (a.Source.Name == "Npgsql")
+                    {
+                        // Command activities have a query tag. Persist only the database name and timings.
+                        if (a.GetTagItem("db.query.text") is not null)
+                            s.Record("PostgreSQL", a.GetTagItem("db.namespace")?.ToString() ?? "PostgreSQL", "SQL command",
+                                a.StartTimeUtc, a.Duration.TotalMilliseconds, null, a.Status == ActivityStatusCode.Error,
+                                a.SpanId.ToHexString(), a.ParentSpanId.ToHexString());
+                        return;
+                    }
                     var host = a.GetTagItem("server.address")?.ToString() ?? "HTTP dependency";
                     var peer = options.DependencyNames.TryGetValue(host, out var name) ? name : host;
                     var code = int.TryParse(a.GetTagItem("http.response.status_code")?.ToString(), out var parsed) ? parsed : (int?)null;
@@ -123,7 +133,7 @@ internal sealed class DependencyCapture(ReSightOptions options) : IDisposable, I
 
     public void OnNext(KeyValuePair<string, object?> notification)
     {
-        if (notification.Value is SqlClientCommandBefore before && RequestSession.Current.Value is { Closed: false } s)
+        if (notification.Value is SqlClientCommandBefore before && RequestSession.Current.Value is { Closed: false } s && s.BelongsTo(buffer))
             commands[before.OperationId] = (s, Stopwatch.GetTimestamp(), before.Command.Connection?.Database ?? "SQL Server");
         else if (notification.Value is SqlClientCommandAfter after) Finish(after.OperationId, false);
         else if (notification.Value is SqlClientCommandError error) Finish(error.OperationId, true);

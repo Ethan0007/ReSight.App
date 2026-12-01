@@ -6,7 +6,9 @@ using Microsoft.Extensions.Logging;
 
 namespace ReSight.AspNetCore;
 
-public enum ReSightDatabaseProvider { SqlServer }
+public enum ReSightDatabaseProvider { SqlServer, PostgreSql }
+
+internal sealed record StorageConnection(ReSightDatabaseProvider Provider, string ConnectionString);
 
 public sealed class ReSightOptions
 {
@@ -29,23 +31,28 @@ public sealed class ReSightTestOptions
 
 public sealed class ReSightStorageOptions
 {
-    internal Func<IServiceProvider, string>? Resolve { get; private set; }
+    public ReSightDatabaseProvider Provider { get; set; } = ReSightDatabaseProvider.SqlServer;
+    internal Func<IServiceProvider, StorageConnection>? Resolve { get; private set; }
 
     public void UseConnectionString(ReSightDatabaseProvider provider, string connectionString)
     {
-        if (provider != ReSightDatabaseProvider.SqlServer) throw new ArgumentOutOfRangeException(nameof(provider));
+        if (!Enum.IsDefined(provider)) throw new ArgumentOutOfRangeException(nameof(provider));
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
-        Resolve = _ => connectionString;
+        Resolve = _ => new(provider, connectionString);
     }
 
     public void UseDbContext<T>() where T : DbContext =>
         Resolve = services => FromContext(services.GetRequiredService<T>());
 
-    internal static string FromContext(DbContext db)
+    internal static StorageConnection FromContext(DbContext db)
     {
-        if (db.Database.ProviderName != "Microsoft.EntityFrameworkCore.SqlServer")
-            throw new InvalidOperationException("This release of ReSight requires a SQL Server DbContext.");
-        return db.Database.GetDbConnection().ConnectionString;
+        var provider = db.Database.ProviderName switch
+        {
+            "Microsoft.EntityFrameworkCore.SqlServer" => ReSightDatabaseProvider.SqlServer,
+            "Npgsql.EntityFrameworkCore.PostgreSQL" => ReSightDatabaseProvider.PostgreSql,
+            _ => throw new InvalidOperationException("Select a SQL Server or PostgreSQL DbContext for ReSight.")
+        };
+        return new(provider, db.Database.GetConnectionString() ?? db.Database.GetDbConnection().ConnectionString);
     }
 }
 

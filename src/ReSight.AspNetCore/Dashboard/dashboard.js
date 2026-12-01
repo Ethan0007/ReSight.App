@@ -562,7 +562,7 @@ function mapPeerIcon(kind, peer) {
         if (peer === "Web browser") return "browser";
         return peer === "Upstream service" ? "upstream" : "client";
     }
-    if (kind === "SQL") return "database";
+    if (kind === "SQL" || kind === "PostgreSQL") return "database";
     if (/\bshipping\b/i.test(peer)) return "shipping";
     if (/\b(e?mail|smtp)\b/i.test(peer)) return "email";
     if (/\bpayments?\b/i.test(peer)) return "payment";

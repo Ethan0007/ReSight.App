@@ -116,7 +116,7 @@ public sealed class DashboardLoginTests
         return app;
     }
 
-    private static HttpClient Client(WebApplication app, X509Certificate2 certificate)
+    internal static HttpClient Client(WebApplication app, X509Certificate2 certificate)
     {
         var handler = new HttpClientHandler { AllowAutoRedirect = false,
             ServerCertificateCustomValidationCallback = (_, remote, _, _) => remote?.Thumbprint == certificate.Thumbprint };
@@ -124,7 +124,7 @@ public sealed class DashboardLoginTests
         return new HttpClient(handler) { BaseAddress = new Uri(addresses.Addresses.Single()) };
     }
 
-    private static X509Certificate2 Certificate()
+    internal static X509Certificate2 Certificate()
     {
         using var key = RSA.Create(2048);
         var request = new CertificateRequest("CN=localhost", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
@@ -132,7 +132,7 @@ public sealed class DashboardLoginTests
         return X509CertificateLoader.LoadPkcs12(cert.Export(X509ContentType.Pfx), null);
     }
 
-    private static Dictionary<string, string> Token(string html)
+    internal static Dictionary<string, string> Token(string html)
     {
         var input = Regex.Match(html, "<input type=\"hidden\" name=\"([^\"]+)\" value=\"([^\"]+)\"");
         Assert.True(input.Success);

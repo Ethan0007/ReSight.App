@@ -42,6 +42,7 @@ internal sealed class RequestExceptions : IDeveloperPageExceptionFilter, IExcept
         "System.Collections.Generic.KeyNotFoundException" => "A requested key was missing.",
         "System.Net.Http.HttpRequestException" => "An outbound HTTP request failed.",
         "Microsoft.Data.SqlClient.SqlException" => "SQL Server reported a database error.",
+        "Npgsql.PostgresException" or "Npgsql.NpgsqlException" => "PostgreSQL reported a database error.",
         "System.Text.Json.JsonException" => "JSON processing failed.",
         "Microsoft.AspNetCore.Http.BadHttpRequestException" => "The server could not process the HTTP request.",
         _ => "The service encountered an exception while processing the request."

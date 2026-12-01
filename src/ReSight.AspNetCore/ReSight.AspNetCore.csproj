@@ -4,13 +4,14 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <PackageId>ReSight</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>Joever E. Monceda</Authors>
-    <Description>Self-hosted ASP.NET Core request tracing, SQL Server storage, an embedded application map and email alerts.</Description>
+    <Description>Self-hosted ASP.NET Core request tracing, SQL Server and PostgreSQL storage, an embedded application map and email alerts.</Description>
     <PackageProjectUrl>https://github.com/Ethan0007/ReSight.App</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Ethan0007/ReSight.App</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageTags>aspnetcore;observability;telemetry;request-tracing;sql-server;dashboard</PackageTags>
+    <PackageTags>aspnetcore;observability;telemetry;request-tracing;sql-server;postgresql;dashboard</PackageTags>
+    <PackageReleaseNotes>Adds PostgreSQL telemetry storage, Npgsql EF Core context detection, and PostgreSQL query timing in the application map.</PackageReleaseNotes>
     <Copyright>Copyright © 2026 Joever E. Monceda (ReSight Creator)</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -22,8 +23,9 @@
     <ProjectReference Include="../ReSight.TestReporter/ReSight.TestReporter.csproj" ReferenceOutputAssembly="false" Private="false" PrivateAssets="all" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.12" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.6" />
+    <PackageReference Include="Npgsql" Version="10.0.4" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="9.0.21" />
-    <EmbeddedResource Include="Sql/*.sql;Dashboard/*" />
+    <EmbeddedResource Include="Sql/**/*.sql;Dashboard/*" />
     <EmbeddedResource Include="../../branding/resight-icon.png" LogicalName="ReSight.AspNetCore.Brand.Icon.png" />
     <None Include="../../branding/resight-icon.png" Pack="true" PackagePath="/" />
     <None Include="../../docs/nuget/README.md" Pack="true" PackagePath="/" />

@@ -12,14 +12,16 @@ ReSight shows what happens when a request reaches your ASP.NET Core app. Open a 
 For an existing .NET 10 web app, run this command from the directory containing its `.csproj`.
 
 ~~~sh
-dotnet package add ReSight --version 0.1.0
+dotnet package add ReSight --version 0.2.0
 ~~~
 
 ## 2. Connect your database
 
-ReSight stores telemetry in an existing SQL Server database. In `Program.cs`, add `using ReSight.AspNetCore;` at the top and register ReSight once, before `builder.Build()`. Choose the example that fits your app.
+ReSight 0.2.0 stores telemetry in SQL Server or PostgreSQL. You can reuse your application's database or give ReSight a dedicated database.
 
-**Use your app’s connection string.** If your app already has a connection called `DefaultConnection`, read it by name. Replace `DefaultConnection` with your app’s actual key.
+In `Program.cs`, add `using ReSight.AspNetCore;` at the top and register ReSight once, before `builder.Build()`. Choose the example that fits your app.
+
+**Use SQL Server.** If your app already has a connection called `DefaultConnection`, read it by name. Replace `DefaultConnection` with your app’s actual key.
 
 ~~~csharp
 builder.Services.AddReSight(options =>
@@ -42,13 +44,24 @@ For example, a Windows app using LocalDB can put this in `appsettings.Developmen
 
 In production, supply the SQL Server connection string through your host’s secret settings as `ConnectionStrings__DefaultConnection`. The same C# reads it. To give ReSight its own database, use `ReSight` as the key in the C# example and set `ConnectionStrings__ReSight` in the host.
 
-**Use a registered Entity Framework Core context.** If your app already uses SQL Server through EF Core, replace `AppDbContext` with your context type. ReSight reuses its connection.
+**Use PostgreSQL.** Set `ConnectionStrings__ReSight` in your host’s secret settings to your Npgsql connection string. For example, a local connection has the form `Host=localhost;Port=5432;Database=myapp;Username=resight;Password=<your-password>`. Supply your own credentials through the host. Use an existing database and an account with permission to create and manage the `ds` schema. Select the provider in `Program.cs`.
+
+~~~csharp
+builder.Services.AddReSight(options =>
+{
+    var connection = builder.Configuration.GetConnectionString("ReSight")
+        ?? throw new InvalidOperationException("Set ConnectionStrings__ReSight.");
+    options.Storage.UseConnectionString(ReSightDatabaseProvider.PostgreSql, connection);
+});
+~~~
+
+**Use a registered Entity Framework Core context.** If your app uses SQL Server or Npgsql through EF Core, replace `AppDbContext` with your context type. ReSight reads the provider and connection from that context.
 
 ~~~csharp
 builder.Services.AddReSight(options => options.Storage.UseDbContext<AppDbContext>());
 ~~~
 
-**Automatic setup** also works with `builder.Services.AddReSight();`. ReSight first checks for a connection string named `ReSight`. If that key is absent and the app has exactly one registered `DbContext`, ReSight uses it when its provider is SQL Server.
+**Automatic setup** also works with `builder.Services.AddReSight();`. ReSight first checks for a connection string named `ReSight`. For this setting the default provider is SQL Server. Set `ReSight__Storage__Provider=PostgreSql` to select PostgreSQL. If there is no named connection, ReSight uses the app’s single registered SQL Server or Npgsql context.
 
 On startup, ReSight creates or updates its own tables in the `ds` schema. The database must already exist, and the app’s database account needs permission to create that schema, tables and indexes. [Storage options](https://github.com/Ethan0007/ReSight.App/blob/main/docs/configuration.md#register-the-library)
 
@@ -108,7 +121,7 @@ dotnet run
 
 Append `/ReSight.html` to your app’s HTTPS address and sign in with the values you set. For example, if your app listens on `https://localhost:7043`, open `https://localhost:7043/ReSight.html`. Use the available port configured by your project and shown at startup.
 
-Call an endpoint in your app. In **Application map**, select a connection to see its requests. For the full trace, open **All requests → Actions** beside the request. ReSight links the incoming request to its recorded SQL and HTTP calls and saves the trace in SQL Server.
+Call an endpoint in your app. In **Application map**, select a connection to see its requests. For the full trace, open **All requests → Actions** beside the request. ReSight links the incoming request to its recorded SQL and HTTP calls and saves the trace in your configured database.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Ethan0007/ReSight.App/main/docs/images/application-map.png">

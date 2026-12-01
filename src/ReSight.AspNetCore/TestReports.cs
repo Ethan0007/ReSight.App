@@ -44,7 +44,12 @@ internal static class TestReports
         if (report is null || !report.Valid()) return Results.BadRequest(new { error = "Invalid test report." });
 
         var key = Data.Hash(JsonSerializer.Serialize(new { report.BuildId, report.Kind, report.Suite, report.Run, report.Attempt }));
-        var rows = await db.Read("""
+        var rows = await db.Read(db.IsPostgres ? """
+            INSERT INTO ds.TestRun(Scope,RunKey,BuildId,Kind,Suite,FinishedAt,Attempt,Document)
+            VALUES(@testScope,@key,@build,@kind,@suite,@finished,@attempt,@document)
+            ON CONFLICT(Scope,RunKey) DO UPDATE SET RunKey=EXCLUDED.RunKey
+            RETURNING CASE WHEN Document=@document THEN 1 ELSE 0 END AS matches
+            """ : """
             SET XACT_ABORT ON; BEGIN TRANSACTION;
             IF NOT EXISTS(SELECT 1 FROM ds.TestRun WITH (UPDLOCK,HOLDLOCK) WHERE Scope=@testScope AND RunKey=@key)
                 INSERT ds.TestRun(Scope,RunKey,BuildId,Kind,Suite,FinishedAt,Attempt,Document)
@@ -59,7 +64,11 @@ internal static class TestReports
             Results.Conflict(new { error = "A different report already exists for this attempt." });
     }
 
-    private const string Columns = """
+    private static string Columns(SqlStore db) => db.IsPostgres ? """
+        Id::text AS id,BuildId AS "buildId",Kind,Suite,FinishedAt AS "finishedAt",Attempt,
+        Document::jsonb->>'status' AS status,Document::jsonb->>'environment' AS environment,
+        Document::jsonb->>'total' AS total,Document::jsonb->>'failed' AS failed
+        """ : """
         CONVERT(varchar(22),Id) Id,BuildId,Kind,Suite,FinishedAt,Attempt,
         JSON_VALUE(Document,'$.status') Status,JSON_VALUE(Document,'$.environment') Environment,
         JSON_VALUE(Document,'$.total') Total,JSON_VALUE(Document,'$.failed') Failed
@@ -70,7 +79,7 @@ internal static class TestReports
         var rows = await db.Read($"""
             WITH runs AS (SELECT *,ROW_NUMBER() OVER (PARTITION BY Kind,Suite ORDER BY FinishedAt DESC,Attempt DESC,Id DESC) Rank
                 FROM ds.TestRun WHERE Scope=@testScope AND BuildId=@build)
-            SELECT {Columns} FROM runs WHERE Rank=1 ORDER BY Kind,Suite
+            SELECT {Columns(db)} FROM runs WHERE Rank=1 ORDER BY Kind,Suite
             """, ct, ("@testScope", Scope(o)), ("@build", o.Tests.BuildId ?? ""));
         return Results.Ok(new { buildId = o.Tests.BuildId, suites = o.Tests.Suites, rows });
     }
@@ -78,7 +87,8 @@ internal static class TestReports
     private static async Task<IResult> History(long? before, SqlStore db, ReSightOptions o, CancellationToken ct)
     {
         var rows = await db.Read($"""
-            SELECT TOP (26) {Columns} FROM ds.TestRun WHERE Scope=@testScope AND Id<@before ORDER BY ds.TestRun.Id DESC
+            SELECT {Columns(db)} FROM ds.TestRun WHERE Scope=@testScope AND Id<@before ORDER BY ds.TestRun.Id DESC
+            OFFSET 0 ROWS FETCH NEXT 26 ROWS ONLY
             """, ct, ("@testScope", Scope(o)), ("@before", before ?? long.MaxValue));
         return Results.Ok(new { rows = rows.Take(25), next = rows.Count > 25 ? rows[24]["id"] : null });
     }

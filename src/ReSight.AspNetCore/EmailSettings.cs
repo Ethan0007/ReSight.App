@@ -70,7 +70,13 @@ internal sealed class EmailSettings(SqlStore store, ReSightOptions options)
             input.Port is < 1 or > 65535 || !MailAddress.TryCreate(input.From, out var from) || from.Address != input.From)
             return (400, "Enter an SMTP hostname, port and sender address.");
         var doc = JsonSerializer.Serialize(new StoredEmailProfile(input.Host, input.Port, input.UseStartTls, input.From, effective.RequiresAuthentication), Data.Json);
-        var changed = await store.Execute("""
+        var changed = await store.Execute(store.IsPostgres ? (revision == 0 ? """
+            INSERT INTO ds.Metadata(Scope,Kind,ItemKey,Document) VALUES(@scope,'email','smtp',@doc)
+            ON CONFLICT(Scope,Kind,ItemKey) DO NOTHING
+            """ : """
+            UPDATE ds.Metadata SET Document=@doc,Revision=Revision+1
+            WHERE Scope=@scope AND Kind='email' AND ItemKey='smtp' AND Revision=@rev
+            """) : """
             SET XACT_ABORT ON; BEGIN TRANSACTION;
             IF @rev=0
               INSERT ds.Metadata(Scope,Kind,ItemKey,Document)

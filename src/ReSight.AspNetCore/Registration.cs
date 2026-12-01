@@ -41,19 +41,21 @@ public static class ReSightRegistration
             var options = sp.GetRequiredService<ReSightOptions>();
             using var scope = sp.CreateScope();
             var scoped = scope.ServiceProvider;
-            string? connection = options.Storage.Resolve?.Invoke(scoped);
+            var connection = options.Storage.Resolve?.Invoke(scoped);
             if (connection is null)
             {
-                connection = sp.GetRequiredService<IConfiguration>().GetConnectionString("ReSight");
-                if (connection is null)
+                var named = sp.GetRequiredService<IConfiguration>().GetConnectionString("ReSight");
+                if (named is not null)
+                    connection = new(options.Storage.Provider, named);
+                else
                 {
                     var contexts = scoped.GetServices<DbContextOptions>().Select(o => o.ContextType).Distinct().ToArray();
                     if (contexts.Length != 1)
-                        throw new InvalidOperationException("Select a SQL Server DbContext with UseDbContext<T>() or set ConnectionStrings:ReSight.");
+                        throw new InvalidOperationException("Select a DbContext with UseDbContext<T>() or set ConnectionStrings:ReSight.");
                     connection = ReSightStorageOptions.FromContext((DbContext)scoped.GetRequiredService(contexts[0]));
                 }
             }
-            ArgumentException.ThrowIfNullOrWhiteSpace(connection);
+            ArgumentException.ThrowIfNullOrWhiteSpace(connection.ConnectionString);
             return new SqlStore(connection, options, sp.GetRequiredService<IHostEnvironment>().EnvironmentName);
         });
         services.AddSingleton<CaptureBuffer>();

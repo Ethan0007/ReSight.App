@@ -62,7 +62,7 @@ public static class ReSightDashboard
             }
             if (http.Request.Path.Value?.Contains(path + "/api/", StringComparison.OrdinalIgnoreCase) == true &&
                 !http.RequestServices.GetRequiredService<SqlStore>().Ready.IsCompletedSuccessfully)
-                return Results.Json(new { error = "Waiting for SQL Server. Check the database connection and schema permissions." }, statusCode: 503);
+                return Results.Json(new { error = "Waiting for telemetry storage. Check the database connection and schema permissions." }, statusCode: 503);
             return await next(context);
         });
         var html = Data.Resource("Dashboard.index.html").Replace("{{ICON}}", IconDataUrl);
@@ -121,8 +121,8 @@ public static class ReSightDashboard
             return code == 200 ? Results.Ok() : Results.Json(new { error = message }, statusCode: code);
         });
         group.MapGet("/api/deliveries", (SqlStore db, CancellationToken ct) => db.Read("""
-            SELECT TOP (30) Id,Recipient,Subject,State,Attempts,LastError,Created FROM ds.EmailOutbox
-            WHERE Scope=@scope ORDER BY Id DESC
+            SELECT Id,Recipient,Subject,State,Attempts,LastError AS "lastError",Created FROM ds.EmailOutbox
+            WHERE Scope=@scope ORDER BY Id DESC OFFSET 0 ROWS FETCH NEXT 30 ROWS ONLY
             """, ct));
         return app;
     }
@@ -139,13 +139,12 @@ public static class ReSightDashboard
     private static async Task<IResult> Map(DateTimeOffset from, DateTimeOffset to, SqlStore db, CancellationToken ct)
     {
         if (!Range(from, to)) return Results.BadRequest();
-        return Results.Ok(await db.Read("""
-            SELECT Kind,Service,Peer,COUNT_BIG(*) Calls,SUM(CONVERT(bigint,Failed)) Failures,AVG(DurationMs) DurationMs,MAX(At) LastSeen
-            FROM ds.Telemetry WHERE Scope=@scope AND At>=@from AND At<@to AND Kind IN ('Request','SQL','HTTP')
+        return Results.Ok(await db.Read($"""
+            SELECT Kind,Service,Peer,{db.CountRows} Calls,{db.CountFailures} Failures,AVG(DurationMs) AS "durationMs",MAX(At) AS "lastSeen"
+            FROM ds.Telemetry WHERE Scope=@scope AND At>=@from AND At<@to AND Kind IN ('Request','SQL','HTTP','PostgreSQL')
             GROUP BY Kind,Service,Peer ORDER BY Kind,Service,Peer
             """, ct, ("@from", from.UtcDateTime), ("@to", to.UtcDateTime)));
     }
-    private static readonly string InsightsSql = Data.Resource("Sql.MapInsights.sql");
     private static async Task<IResult> MapInsights(DateTimeOffset from, DateTimeOffset to, string service, SqlStore db, CancellationToken ct)
     {
         if (!Range(from, to) || string.IsNullOrWhiteSpace(service) || service.Length > 160) return Results.BadRequest();
@@ -154,14 +153,14 @@ public static class ReSightDashboard
         from = DateTimeOffset.FromUnixTimeMilliseconds(from.ToUnixTimeMilliseconds());
         var end = DateTimeOffset.FromUnixTimeMilliseconds(Math.Clamp(now.ToUnixTimeMilliseconds(), from.ToUnixTimeMilliseconds(), to.ToUnixTimeMilliseconds()));
         var widthMs = Math.Max(1L, (long)Math.Ceiling((end - from).TotalMilliseconds / 24));
-        var rows = await db.Read(InsightsSql, ct, ("@from", from), ("@end", end),
+        var rows = await db.Read(db.InsightsSql, ct, ("@from", from), ("@end", end),
             ("@previous", from - (end - from)), ("@service", service), ("@bucketMs", widthMs));
         var row = rows.Single();
         return Results.Ok(new { service, from, end, bucketMs = widthMs, asOf = now,
             summary = JsonSerializer.Deserialize<JsonElement>((string)row["summary"]!),
-            buckets = JsonSerializer.Deserialize<JsonElement>((string)row["buckets"]!),
-            routes = JsonSerializer.Deserialize<JsonElement>((string)row["routes"]!),
-            topFailure = JsonSerializer.Deserialize<JsonElement>((string)row["topFailure"]!) });
+            buckets = JsonSerializer.Deserialize<JsonElement>((string?)row["buckets"] ?? "[]"),
+            routes = JsonSerializer.Deserialize<JsonElement>((string?)row["routes"] ?? "[]"),
+            topFailure = JsonSerializer.Deserialize<JsonElement>((string?)row["topFailure"] ?? "[]") });
     }
 
     private static async Task<IResult> Events(DateTimeOffset from, DateTimeOffset to, SqlStore db, CancellationToken ct,
@@ -178,18 +177,20 @@ public static class ReSightDashboard
         var comparison = order == "oldest" ? ">" : "<";
         var orderBy = order is null ? "Id DESC" : $"At {direction}, Id {direction}";
         var cursor = before is null ? "" : order is null ? "AND Id < @before" :
-            $"AND (At {comparison} CONVERT(datetime2(3), @cursorAt) OR (At = CONVERT(datetime2(3), @cursorAt) AND Id {comparison} @before))";
+            $"AND (At {comparison} {db.TimeParameter("@cursorAt")} OR (At = {db.TimeParameter("@cursorAt")} AND Id {comparison} @before))";
+        var contains = db.IsPostgres ? "strpos(lower(Operation),lower(@search))" : "CHARINDEX(@search,Operation)";
         var rows = await db.Read($"""
-            SELECT TOP (@take) Id,Kind,Service,Peer,Operation,TraceId,SpanId,At,DurationMs,Status,Failed,Level,ExceptionType
-            FROM ds.Telemetry WHERE Scope=@scope AND At>=CONVERT(datetime2(3),@from) AND At<CONVERT(datetime2(3),@to) {cursor}
+            SELECT Id,Kind,Service,Peer,Operation,TraceId AS "traceId",SpanId AS "spanId",At,DurationMs AS "durationMs",
+              Status,Failed,Level,ExceptionType AS "exceptionType"
+            FROM ds.Telemetry WHERE Scope=@scope AND At>={db.TimeParameter("@from")} AND At<{db.TimeParameter("@to")} {cursor}
               AND (@kind='' OR Kind=@kind) AND (@peer='' OR Peer=@peer) AND (@route='' OR Operation=@route)
-              AND (@service='' OR Service=@service) AND (@failed=0 OR Failed=1)
+              AND (@service='' OR Service=@service) AND (@failed=@no OR Failed=@failed)
               AND (@statusClass=-1 OR CASE WHEN Status BETWEEN 100 AND 599 THEN Status/100 ELSE 0 END=@statusClass)
-              AND (@search='' OR CHARINDEX(@search,Operation)>0 OR TraceId=@search OR Peer=@search)
-            ORDER BY {orderBy}
+              AND (@search='' OR {contains}>0 OR TraceId=@search OR Peer=@search)
+            ORDER BY {orderBy} OFFSET 0 ROWS FETCH NEXT (@take) ROWS ONLY
             """, ct, ("@take", limit + 1), ("@from", from.ToUniversalTime()), ("@to", to.ToUniversalTime()), ("@before", before ?? 0), ("@kind", kind ?? ""),
             ("@cursorAt", cursorAt?.ToUniversalTime()), ("@peer", peer ?? ""), ("@route", route ?? ""),
-            ("@service", service ?? ""), ("@failed", failed == true), ("@search", Data.Limit(search, 200)), ("@statusClass", statusClass ?? -1));
+            ("@service", service ?? ""), ("@failed", failed == true), ("@no", false), ("@search", Data.Limit(search, 200)), ("@statusClass", statusClass ?? -1));
         object? next = null;
         if (rows.Count > limit)
         {
@@ -211,8 +212,9 @@ public static class ReSightDashboard
     {
         if (id.Length != 32 || !id.All(Uri.IsHexDigit)) return Results.BadRequest();
         var rows = await db.Read("""
-            SELECT TOP (1000) Id,Kind,Service,Peer,Operation,TraceId,SpanId,ParentId,At,DurationMs,Status,Failed,Level,Details,ExceptionType
-            FROM ds.Telemetry WHERE Scope=@scope AND TraceId=@id ORDER BY At,Id
+            SELECT Id,Kind,Service,Peer,Operation,TraceId AS "traceId",SpanId AS "spanId",ParentId AS "parentId",At,
+                DurationMs AS "durationMs",Status,Failed,Level,Details,ExceptionType AS "exceptionType"
+            FROM ds.Telemetry WHERE Scope=@scope AND TraceId=@id ORDER BY At,Id OFFSET 0 ROWS FETCH NEXT 1000 ROWS ONLY
             """, ct, ("@id", id));
         AddExceptionDetails(rows);
         return Results.Ok(rows);
@@ -220,16 +222,23 @@ public static class ReSightDashboard
     private static async Task<IResult> Catalog(DateTimeOffset from, DateTimeOffset to, SqlStore db, CancellationToken ct)
     {
         if (!Range(from, to)) return Results.BadRequest();
-        return Results.Ok(await db.Read("""
+        var registered = db.IsPostgres ? """
+            SELECT m.document::jsonb->>'service' AS service, j.operation FROM ds.metadata m
+            CROSS JOIN LATERAL jsonb_array_elements_text(m.document::jsonb->'routes') j(operation)
+            WHERE m.scope=@scope AND m.kind='catalog'
+            """ : """
+            SELECT JSON_VALUE(m.Document,'$.service') Service,j.value Operation FROM ds.Metadata m
+            CROSS APPLY OPENJSON(m.Document,'$.routes') j WHERE m.Scope=@scope AND m.Kind='catalog'
+            """;
+        return Results.Ok(await db.Read($"""
             WITH calls AS (
-              SELECT Service,Operation,COUNT_BIG(*) Calls,SUM(CONVERT(bigint,Failed)) Failures,AVG(DurationMs) DurationMs FROM ds.Telemetry
+              SELECT Service,Operation,{db.CountRows} Calls,{db.CountFailures} Failures,AVG(DurationMs) DurationMs FROM ds.Telemetry
               WHERE Scope=@scope AND Kind='Request' AND At>=@from AND At<@to GROUP BY Service,Operation
             ), routes AS (
-              SELECT JSON_VALUE(m.Document,'$.service') Service,j.value Operation FROM ds.Metadata m
-              CROSS APPLY OPENJSON(m.Document,'$.routes') j WHERE m.Scope=@scope AND m.Kind='catalog'
+              {registered}
               UNION SELECT Service,Operation FROM calls
             )
-            SELECT r.Service,r.Operation,COALESCE(c.Calls,0) Calls,COALESCE(c.Failures,0) Failures,c.DurationMs
+            SELECT r.Service,r.Operation,COALESCE(c.Calls,0) Calls,COALESCE(c.Failures,0) Failures,c.DurationMs AS "durationMs"
             FROM routes r LEFT JOIN calls c ON r.Service=c.Service AND r.Operation=c.Operation ORDER BY r.Operation,r.Service
             """, ct, ("@from", from.UtcDateTime), ("@to", to.UtcDateTime)));
     }
@@ -250,10 +259,10 @@ public static class ReSightDashboard
     private static async Task<IResult> Preview(AlertRule rule, DateTimeOffset from, DateTimeOffset to, SqlStore db, CancellationToken ct)
     {
         if (!ValidCondition(rule) || !Range(from, to)) return Results.BadRequest();
-        return Results.Ok(await db.Read("""
-            SELECT Service,Operation,COUNT_BIG(*) Matches FROM ds.Telemetry WHERE Scope=@scope AND Kind='Request'
+        return Results.Ok(await db.Read($"""
+            SELECT Service,Operation,{db.CountRows} Matches FROM ds.Telemetry WHERE Scope=@scope AND Kind='Request'
             AND At>=@from AND At<@to AND Status BETWEEN 400 AND 599 AND (@route='all' OR Operation=@route)
-            AND (@status='both' OR LEFT(@status,1)=CONVERT(varchar(1),Status/100)) GROUP BY Service,Operation
+            AND (@status='both' OR LEFT(@status,1)=CAST(Status/100 AS varchar(1))) GROUP BY Service,Operation
             """, ct, ("@from", from.UtcDateTime), ("@to", to.UtcDateTime), ("@route", rule.Route), ("@status", rule.StatusGroup)));
     }
     private static async Task<IResult> Test(TestEmail input, SqlStore db, EmailSettings settings, CancellationToken ct)
@@ -261,9 +270,9 @@ public static class ReSightDashboard
         if (string.IsNullOrWhiteSpace(input.To) || !Address(input.To)) return Results.BadRequest(new { error = "Enter a valid test recipient." });
         if (await settings.TestProblem(ct) is { } problem) return Results.BadRequest(new { error = problem });
         await db.Execute("""
-            INSERT ds.EmailOutbox(Scope,EventKey,RuleKey,Recipient,Subject,Body)
-            VALUES(@scope,NEWID(),'test',@to,'ReSight test email','Your ReSight email sender is working.')
-            """, ct, ("@to", input.To));
+            INSERT INTO ds.EmailOutbox(Scope,EventKey,RuleKey,Recipient,Subject,Body)
+            VALUES(@scope,@eventKey,'test',@to,'ReSight test email','Your ReSight email sender is working.')
+            """, ct, ("@to", input.To), ("@eventKey", Guid.NewGuid()));
         return Results.Accepted();
     }
 }

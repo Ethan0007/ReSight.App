@@ -59,7 +59,13 @@ The sample defaults to options.Storage.UseDbContext<OrdersDbContext>(). To store
 $env:ConnectionStrings__ReSight = "Server=(localdb)\MSSQLLocalDB;Database=ReSightTelemetryDemo;Integrated Security=True;Encrypt=True;TrustServerCertificate=True"
 ~~~
 
-Program.cs will call options.Storage.UseConnectionString(ReSightDatabaseProvider.SqlServer, connectionString). Configure ReSight__Dashboard__Enabled=false to hide the page and its APIs while keeping collection and alert evaluation active. Production applications supply dashboard credentials and a persistent SQL Server database.
+To store the same sample’s telemetry in PostgreSQL, set `ReSight__Storage__Provider` to `PostgreSql` and `ConnectionStrings__ReSight` to a PostgreSQL connection string. The sample still uses LocalDB for its Orders data. Restart the app after setting the values. Set `ReSight__Dashboard__Enabled=false` to hide the dashboard and keep collecting telemetry.
+
+To run the PostgreSQL integration test, set `RESIGHT_TEST_POSTGRES` to a connection string for a test server with permission to create databases. The test creates and drops its own uniquely named database. Run the following from the repository root after building the local package:
+
+~~~sh
+dotnet test samples/tests/Orders.Integration --filter FullyQualifiedName~PostgreSqlTests
+~~~
 
 ## Make sample requests
 

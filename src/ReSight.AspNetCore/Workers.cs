@@ -67,7 +67,12 @@ internal sealed class DeliveryWorker(SqlStore store, IServiceScopeFactory scopes
             try
             {
                 var lease = Guid.NewGuid();
-                var jobs = await store.Read("""
+                var jobs = await store.Read(store.IsPostgres ? """
+                    WITH job AS (SELECT Id FROM ds.EmailOutbox WHERE Scope=@scope AND State IN ('Pending','Sending')
+                        AND Due<=now() ORDER BY Due,Id LIMIT 1 FOR UPDATE SKIP LOCKED)
+                    UPDATE ds.EmailOutbox e SET State='Sending',Lease=@lease,Due=now()+interval '2 minutes',Attempts=e.Attempts+1
+                    FROM job WHERE e.Id=job.Id RETURNING e.Id,e.Recipient,e.Subject,e.Body,e.Attempts
+                    """ : """
                     ;WITH job AS (SELECT TOP (1) * FROM ds.EmailOutbox WITH (UPDLOCK,READPAST,READCOMMITTEDLOCK)
                         WHERE Scope=@scope AND State IN ('Pending','Sending') AND Due<=SYSUTCDATETIME() ORDER BY Due,Id)
                     UPDATE job SET State='Sending',Lease=@lease,Due=DATEADD(minute,2,SYSUTCDATETIME()),Attempts=Attempts+1
@@ -91,8 +96,9 @@ internal sealed class DeliveryWorker(SqlStore store, IServiceScopeFactory scopes
                     state = attempts >= 8 ? "Failed" : "Pending";
                     error = ex.GetType().Name;
                 }
-                await store.Execute("""
-                    UPDATE ds.EmailOutbox SET State=@state,LastError=@error,Lease=NULL,Due=DATEADD(second,@delay,SYSUTCDATETIME())
+                var due = store.IsPostgres ? "now() + @delay * interval '1 second'" : "DATEADD(second,@delay,SYSUTCDATETIME())";
+                await store.Execute($"""
+                    UPDATE ds.EmailOutbox SET State=@state,LastError=@error,Lease=NULL,Due={due}
                     WHERE Scope=@scope AND Id=@id AND Lease=@lease
                     """, ct, ("@state", state), ("@error", error), ("@delay", Math.Min(3600, 15 * (1 << Math.Min(attempts, 8)))),
                     ("@id", job["id"]), ("@lease", lease));
