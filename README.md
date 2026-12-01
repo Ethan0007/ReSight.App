@@ -1,5 +1,11 @@
 # ReSight
 
+[![ReSight on NuGet](https://img.shields.io/nuget/v/ReSight?style=flat&logo=nuget&label=NuGet)](https://www.nuget.org/packages/ReSight)
+[![Total NuGet downloads](https://img.shields.io/nuget/dt/ReSight?style=flat&logo=nuget&label=downloads)](https://www.nuget.org/packages/ReSight#versions-body-tab)
+[![GitHub stars](https://img.shields.io/github/stars/Ethan0007/ReSight.App?style=flat&logo=github&label=stars)](https://github.com/Ethan0007/ReSight.App)
+[![Targets .NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet)](https://www.nuget.org/packages/ReSight/0.2.0#supportedframeworks-body-tab)
+[![MIT license](https://img.shields.io/badge/license-MIT-2E7D32)](https://raw.githubusercontent.com/Ethan0007/ReSight.App/main/LICENSE)
+
 ReSight shows what happens when a request reaches your ASP.NET Core app. Open a request to see its response, how long it took, and which databases or services it called.
 
 <picture>
@@ -9,7 +15,7 @@ ReSight shows what happens when a request reaches your ASP.NET Core app. Open a 
 
 ## 1. Install ReSight
 
-For an existing .NET 10 web app, run this command from the directory containing its `.csproj`.
+[ReSight 0.2.0 on NuGet](https://www.nuget.org/packages/ReSight/0.2.0) adds PostgreSQL storage and query tracing alongside SQL Server. To install it in an existing .NET 10 web app, run this command from the directory containing its `.csproj`.
 
 ~~~sh
 dotnet package add ReSight --version 0.2.0
