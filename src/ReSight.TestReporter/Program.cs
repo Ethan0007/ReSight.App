@@ -4,7 +4,7 @@ using System.Security.Cryptography.X509Certificates;
 using ReSight.Testing;
 
 const string usage = """
-    resight-publish-tests --url <HTTPS dashboard URL> --build <artifact ID> --kind <unit|integration>
+    dotnet ReSight.TestReporter.dll --url <HTTPS dashboard URL> --build <artifact ID> --kind <unit|integration>
         --suite <name> --run <CI run ID> --environment <execution environment> --trx <file>
         [--trx <additional file>] [--attempt <positive number>] [--report-url <HTTPS CI link>]
     Set RESIGHT_PUBLISH_TOKEN in the publisher environment.

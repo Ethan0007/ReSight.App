@@ -4,17 +4,10 @@
     <OutputType>Exe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <PackAsTool>true</PackAsTool>
-    <ToolCommandName>resight-publish-tests</ToolCommandName>
-    <Version>0.1.0-local.34</Version>
-    <Authors>Joever E. Monceda;ReSight contributors</Authors>
-    <Description>Publish existing TRX test results to a ReSight dashboard.</Description>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IsPackable>false</IsPackable>
+    <UseAppHost>false</UseAppHost>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../ReSight.AspNetCore/TestReport.cs" Link="TestReport.cs" />
-    <None Include="../../README.md" Pack="true" PackagePath="/" />
-    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
   </ItemGroup>
 </Project>

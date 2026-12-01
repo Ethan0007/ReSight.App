@@ -1,6 +1,6 @@
 # Run the Orders API
 
-Open **OrdersApi.sln** in Visual Studio with the .NET 10 SDK and SQL Server Express LocalDB installed. The sample consumes ReSight.AspNetCore from the local workspace NuGet feed.
+Open **OrdersApi.sln** in Visual Studio with the .NET 10 SDK and SQL Server Express LocalDB installed. The sample consumes `ReSight` from the local workspace NuGet feed.
 
 Use the three controls in the lower-right corner of either application map to fit the whole diagram, zoom in, or zoom out. Scroll the enlarged map to inspect its edges. **Fit map** keeps your saved node arrangement.
 
@@ -12,7 +12,7 @@ Choose **Sign out** at the bottom of the sidebar to end the Orders session and r
 
 ## CLI installation and startup
 
-The repository includes the ReSight packages in `artifacts/feed`. Startup restores dependencies automatically. To restore separately from this sample directory, run the following command.
+The local ReSight package is in `artifacts/feed`. To build it from source, run `.\Build-Local.ps1` from the repository root. To restore separately from this sample directory, run the following command.
 
 ~~~powershell
 dotnet restore OrdersApi.sln --configfile ../../NuGet.Config
@@ -22,14 +22,14 @@ For a different app, register the feed alongside nuget.org in the app's NuGet co
 
 ~~~powershell
 dotnet nuget add source "<absolute path to artifacts/feed>" --name "ReSight local" --configfile NuGet.Config
-dotnet package add ReSight.AspNetCore --version 0.1.0-local.34
+dotnet package add ReSight --version 0.1.0
 ~~~
 
 Use a trusted development HTTPS certificate for normal browser sessions. On this workstation, a project user setting selects the matching installed .NET and ASP.NET Core 10.0.10 runtime pair. If Visual Studio reports that port 7284 is occupied, use the running dashboard or stop that sample process before starting another.
 
 ## Database and dashboard configuration
 
-Program.cs registers ReSight and protects the dashboard. Both Orders and ReSight use SQL Server **(localdb)\MSSQLLocalDB**, database **DotSightOrdersDemo**, with Windows authentication. Orders creates dbo.Orders and seven Identity tables. ReSight creates five:
+Program.cs registers ReSight and protects the dashboard. Both Orders and ReSight use SQL Server **(localdb)\MSSQLLocalDB** with Windows authentication. The database name is the `Database` value in `ConnectionStrings:Orders` in [appsettings.json](appsettings.json). Orders creates dbo.Orders and seven Identity tables. ReSight creates five:
 
 | Table | Purpose |
 |---|---|
@@ -50,7 +50,7 @@ dotnet test samples/tests/Orders.Integration --logger "trx;LogFileName=integrati
 
 The development dashboard uses the local build label `orders-demo-local`. Publish the saved files with the [local reporter](../../docs/configuration.md#publish-existing-ci-test-results), one with `--kind unit --suite Orders.Unit` and the other with `--kind integration --suite Orders.Integration`. Both should use the same build label and run ID. CI deployments should pass an immutable artifact ID.
 
-To browse the sample data in Visual Studio, open **View → SQL Server Object Explorer** and expand **(localdb)\MSSQLLocalDB → Databases → DotSightOrdersDemo → Tables**. If the instance is missing, use **Add SQL Server** with Windows Authentication. Right-click `dbo.Orders` or `ds.Telemetry` and select **View Data**.
+To browse the sample data in Visual Studio, open **View → SQL Server Object Explorer**, expand **(localdb)\MSSQLLocalDB → Databases**, and open **Tables** under the configured Orders database. If the instance is missing, use **Add SQL Server** with Windows Authentication. Right-click `dbo.Orders` or `ds.Telemetry` and select **View Data**.
 
 The sample defaults to options.Storage.UseDbContext<OrdersDbContext>(). To store telemetry in a different local SQL Server database, first create ReSightTelemetryDemo. Set its connection string and restart:
 

@@ -31,7 +31,7 @@ While signed in, open either endpoint in a new tab. Each one exercises a differe
 
 | Try this request | What the sample does | Connection to look for on the map |
 | --- | --- | --- |
-| [Read order 1](https://localhost:7284/orders/1) | Reads the seeded order from SQL Server. | **OrdersApi → DotSightOrdersDemo** |
+| [Read order 1](https://localhost:7284/orders/1) | Reads the seeded order from SQL Server. | **OrdersApi → sample SQL Server database** |
 | [Get a shipping quote](https://localhost:7284/demo/quote) | Calls the local shipping endpoint through `HttpClient`. | **OrdersApi → Local shipping service** |
 
 1. Return to **Application map**, choose **Today**, and leave **Live** on. Select a connection from the table above. Its label shows the call count and average duration for that period.
@@ -84,7 +84,7 @@ Expand the left sidebar to see the tab names. Use **Period** to choose **Today**
 Clone this repository and add the absolute path to its [artifacts/feed](artifacts/feed) directory as a NuGet source alongside nuget.org. From your .NET 10 app’s project directory, install the library.
 
 ~~~powershell
-dotnet package add ReSight.AspNetCore --version 0.1.0-local.34
+dotnet package add ReSight --version 0.1.0
 ~~~
 
 ### Register storage and email before building the app
@@ -190,14 +190,14 @@ curl.exe -i -X POST https://localhost:7284/demo/checkout
 
 ## Publish existing CI test results
 
-![Your CI job writes a TRX file. ReSight.TestReporter sends the results and build ID to the dashboard over HTTPS.][test-result-flow]
+![Your CI job writes a TRX file. The reporter included in ReSight sends the results and build ID to the dashboard over HTTPS.][test-result-flow]
 
 1. On the deployed app, set `ReSight__Tests__BuildId` to your build identifier. Set `ReSight__Tests__PublishToken` to a generated secret. Give the CI job the same secret as `RESIGHT_PUBLISH_TOKEN`.
-2. Keep your existing test step and save its TRX output. From the repository root, install the reporter and publish that file. Set `BUILD_ID` to the app’s build ID, `CI_RUN_ID` to the job’s run identifier, and `DASHBOARD_URL` to the full HTTPS dashboard URL reachable from CI.
+2. Save the TRX output from your existing test step. After restoring the app project, run the reporter included in ReSight. Use the path to your app’s project in the first command. Set `BUILD_ID` to the app’s build ID, `CI_RUN_ID` to the job’s run identifier, and `DASHBOARD_URL` to the full HTTPS dashboard URL reachable from CI.
 
 ~~~powershell
-dotnet tool install ReSight.TestReporter --version 0.1.0-local.34 --tool-path ./.tools --configfile ./NuGet.Config
-./.tools/resight-publish-tests --url $env:DASHBOARD_URL --build $env:BUILD_ID --run $env:CI_RUN_ID --environment CI --suite Orders.Unit --kind unit --trx ./TestResults/unit.trx
+$reporter = dotnet msbuild ./samples/OrdersApi/OrdersApi.csproj -getProperty:ReSightTestReporterPath
+dotnet "$reporter" --url $env:DASHBOARD_URL --build $env:BUILD_ID --run $env:CI_RUN_ID --environment CI --suite Orders.Unit --kind unit --trx ./TestResults/unit.trx
 ~~~
 
 3. For an integration suite, run the **publisher** again with its TRX file, suite name and `--kind integration`. Open **Quality → Tests → Deployed build** to review both suites. Use **Report history → Actions** for counts, duration and reported failed test names. **No report for build** means a configured suite has no matching report yet. [Try the sample tests locally](samples/OrdersApi/README.md#view-test-results)
@@ -206,7 +206,7 @@ dotnet tool install ReSight.TestReporter --version 0.1.0-local.34 --tool-path ./
 
 [![MIT license](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Ethan0007/ReSight.App/blob/main/LICENSE)
 
-Copyright © 2026 [Joever E. Monceda](https://github.com/Ethan0007) and DotSight contributors.
+Copyright © 2026 [Joever E. Monceda](https://github.com/Ethan0007) and ReSight contributors.
 
 LinkedIn · [Joever Monceda](https://www.linkedin.com/in/joever-monceda-55242779/)<br>
 Medium · [Joever Monceda’s starter kit article](https://medium.com/@joever.monceda/new-net-core-vuejs-vuex-router-webpack-starter-kit-e94b6fdb7481)<br>

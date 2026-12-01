@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <ReSightTestReporterPath>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '../tools/net10.0/ReSight.TestReporter.dll'))</ReSightTestReporterPath>
+  </PropertyGroup>
+</Project>

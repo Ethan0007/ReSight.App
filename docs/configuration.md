@@ -2,9 +2,9 @@
 
 ## Upgrading from the DotSight local preview
 
-Replace the package reference with `ReSight.AspNetCore`, import `ReSight.AspNetCore`, and use `AddReSight()` and `UseReSightView()`. The default dashboard path is `/ReSight.html`. Register the `ReSightAdmin` authorization policy or pass the name of your existing policy to `UseReSightView`.
+Replace the previous library package reference with `ReSight`, import the `ReSight.AspNetCore` namespace, and use `AddReSight()` and `UseReSightView()`. The default dashboard path is `/ReSight.html`. Register the `ReSightAdmin` authorization policy or pass the name of your existing policy to `UseReSightView`.
 
-Before starting the renamed app, move your `DotSight` configuration section and environment settings to `ReSight` (including dashboard access, SMTP and test publishing). If you use a dedicated connection string, rename its key to `ConnectionStrings:ReSight` and keep its value. Use the same application name, environment and database to read existing telemetry. For CI, install `ReSight.TestReporter` and switch to `resight-publish-tests` and the `RESIGHT_` environment variable prefix.
+Before starting the renamed app, move your `DotSight` configuration section and environment settings to `ReSight` (including dashboard access, SMTP and test publishing). If you use a dedicated connection string, rename its key to `ConnectionStrings:ReSight` and keep its value. Use the same application name, environment and database to read existing telemetry. For CI, use the [reporter bundled with ReSight](#publish-existing-ci-test-results) and the `RESIGHT_` environment variable prefix.
 
 ## Register the library
 
@@ -33,11 +33,11 @@ Open **Quality → Tests** to see results for the build serving the dashboard. T
 1. Set `ReSight__Tests__BuildId` on the application to the immutable ID of the deployed artifact. Pass that same ID to the publisher. An artifact digest or a commit SHA plus build number works across deployment promotions.
 2. Optionally declare expected suites in host configuration, for example `"Tests": { "Suites": { "Orders.Unit": "Unit", "Orders.Integration": "Integration" } }` under `ReSight`. Use the same suite names and kinds when publishing. A configured suite shows **No report for build** until a matching report arrives. **Unknown** means ReSight has insufficient evidence to determine the result.
 3. Generate a random secret and supply the same value through the server's `ReSight__Tests__PublishToken` and the CI secret `RESIGHT_PUBLISH_TOKEN`. Publishing is disabled until the server has a token. Use a reachable HTTPS dashboard address and configure trusted forwarded headers if TLS terminates at a reverse proxy.
-4. Install the publisher from your local feed on the CI agent. From the repository root, run the following commands in PowerShell. The publish example assumes the existing job has saved `TestResults/unit.trx` and supplies `BUILD_ID` and `CI_RUN_ID` as environment variables.
+4. After restoring your app project on the CI agent, read the bundled reporter’s path from MSBuild. Substitute your project path and the deployed dashboard’s HTTPS URL. This PowerShell example assumes the job has saved `TestResults/unit.trx` and supplies `BUILD_ID` and `CI_RUN_ID` as environment variables.
 
 ~~~powershell
-dotnet tool install ReSight.TestReporter --version 0.1.0-local.34 --tool-path ./.tools --configfile ./NuGet.Config
-./.tools/resight-publish-tests --url https://localhost:7284/ReSight.html --build $env:BUILD_ID --run $env:CI_RUN_ID --environment CI --suite Orders.Unit --kind unit --trx ./TestResults/unit.trx
+$reporter = dotnet msbuild ./samples/OrdersApi/OrdersApi.csproj -getProperty:ReSightTestReporterPath
+dotnet "$reporter" --url https://localhost:7284/ReSight.html --build $env:BUILD_ID --run $env:CI_RUN_ID --environment CI --suite Orders.Unit --kind unit --trx ./TestResults/unit.trx
 ~~~
 
 Run the publish step after the existing test step, including when that step fails and produces a TRX file. Preserve the original test exit status and deployment gates. If your runner currently emits console output only, enable its TRX reporter on that same invocation. For VSTest, add `--logger trx` to the existing test command. For Microsoft.Testing.Platform with the TRX report extension, use `--report-trx`.

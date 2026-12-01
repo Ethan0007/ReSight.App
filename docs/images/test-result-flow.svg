@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 166" width="960" height="166" role="img" aria-labelledby="title desc">
   <title id="title">From an existing CI test run to the deployed build</title>
-  <desc id="desc">Your CI test job writes a TRX file. ReSight.TestReporter reads it and sends a summary over HTTPS with the build ID. The dashboard matches that ID to the deployed build in Quality, Tests.</desc>
+  <desc id="desc">Your CI test job writes a TRX file. The reporter included in ReSight reads it and sends a summary over HTTPS with the build ID. The dashboard matches that ID to the deployed build in Quality, Tests.</desc>
   <rect width="960" height="166" rx="8" fill="#0e1e2d"/>
   <g fill="none" stroke="#486679" stroke-width="1.5">
     <path d="M85 47h247m-6-5 6 5-6 5m65-5h255m-6-5 6 5-6 5"/>
@@ -26,7 +26,7 @@
   <g font-family="Segoe UI, Arial, sans-serif">
     <g fill="#f3f7fb" font-size="22" font-weight="600">
       <text x="29" y="104">CI test job</text>
-      <text x="339" y="104">ReSight.TestReporter</text>
+      <text x="339" y="104">Bundled test reporter</text>
       <text x="653" y="104">Quality → Tests</text>
     </g>
     <g fill="#c1d1de" font-size="16">
