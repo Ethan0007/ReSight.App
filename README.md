@@ -32,12 +32,12 @@ builder.Services.AddReSight(options =>
 });
 ~~~
 
-For example, a Windows app using LocalDB can put this in `appsettings.Development.json`. Replace `MyApp` with the name of an existing database.
+For SQL Server with Windows authentication, use your server’s hostname and an existing database. Here’s an example for `appsettings.Development.json`. Replace `sql.example.com` and `MyApp` with your values. The app connects as its Windows account.
 
 ~~~json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=(localdb)\\MSSQLLocalDB;Database=MyApp;Integrated Security=True"
+    "DefaultConnection": "Server=sql.example.com;Database=MyApp;Integrated Security=True;Encrypt=True;TrustServerCertificate=False"
   }
 }
 ~~~
