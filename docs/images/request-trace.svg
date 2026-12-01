@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 352" width="1000" height="352" role="img" aria-labelledby="title desc">
   <title id="title">An API request in 40 milliseconds</title>
-  <desc id="desc">Illustrated example. A client sends GET /api/items to an application. An outgoing call to an external HTTP service takes 26 of the 40 milliseconds before the application returns HTTP 200.</desc>
+  <desc id="desc">A web browser, native mobile app, or another system can call GET /api/items. In the illustrated request the application spends 26 of its 40 milliseconds calling an external HTTP service, then returns HTTP 200.</desc>
   <defs>
     <linearGradient id="sky" x2="1" y2=".6">
       <stop stop-color="#101629"/><stop offset=".54" stop-color="#10192b"/><stop offset="1" stop-color="#092328"/>
@@ -37,16 +37,28 @@
       <circle cx="205" cy="185" r="3.6" fill="#82e7c9"/><text x="218" y="191" fill="#9be9d3">200 OK</text>
     </g>
 
-    <!-- The raised API tile connects the caller to its HTTP dependency. -->
-    <path d="m454 140 71-36 54 27 99-49m25 49 75-38 42 21 76-38" fill="none" stroke="#647bb3" opacity=".22" stroke-width="2"/>
-    <path d="m454 153 71-36 54 27 69-35" fill="none" stroke="#acbcff" stroke-width="2.6"/>
+    <!-- Alternative callers converge on the same application endpoint. -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M523 52h17q6 0 10 5l36 43q5 7 13 7h34M523 162h17q6 0 10-5l36-43q5-7 13-7h34" stroke="#869bc7" stroke-width="2"/>
+      <path d="M523 107h110m-32-4 8 4-8 4" stroke="#c2ccff" stroke-width="2.5"/>
+    </g>
     <path d="m738 132 40-21 42 21 76-38" fill="none" stroke="#73e3d0" stroke-width="2.6"/>
-    <path d="m563 132 7 7-11-1m296-28 11-1-6 8" fill="none" stroke="#d7f9fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <g transform="translate(454 151)">
-      <ellipse cy="8" rx="32" ry="13" fill="#0e1829" stroke="#4c6093"/>
-      <ellipse cy="4" rx="26" ry="10" fill="#233355" stroke="#829cdc"/>
-      <rect x="-13" y="-17" width="26" height="18" rx="2" fill="#19243c" stroke="#d7e3ff" stroke-width="2"/>
-      <path d="M-12-11h24m-21-3h2m1 0h2" fill="none" stroke="#afc3ff" stroke-width="1.4"/>
+    <path d="m855 115 11-6-6 8" fill="none" stroke="#d7f9fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#101f32" stroke="#435674">
+      <rect x="350" y="33" width="173" height="38" rx="6"/>
+      <rect x="350" y="88" width="173" height="38" rx="6" stroke="#8c9ed0"/>
+      <rect x="350" y="143" width="173" height="38" rx="6"/>
+    </g>
+    <g fill="none" stroke="#b9cbff" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="362" y="44" width="22" height="16" rx="2"/><path d="M362 49h22m-18-2.5h1m3 0h1"/>
+      <rect x="367" y="95" width="13" height="24" rx="3"/><path d="M372 98h3m-3 18h3"/>
+      <rect x="364" y="153" width="19" height="7" rx="1.5"/><rect x="364" y="164" width="19" height="7" rx="1.5"/>
+      <path d="M368 156.5h1m-1 11h1"/>
+    </g>
+    <g fill="#ebf1ff" font-size="17" font-weight="600">
+      <text x="395" y="58">Web browser</text>
+      <text x="395" y="113">Mobile app</text>
+      <text x="395" y="168">Other system</text>
     </g>
     <g transform="translate(686 101)">
       <ellipse cy="39" rx="81" ry="18" fill="#0a1323" opacity=".7"/>
@@ -69,7 +81,7 @@
       <path d="m-15-17 15 8 15-8M0-9V7m-8-27 15 8" fill="none" stroke="#a5f6de" stroke-width="1.6"/>
     </g>
     <g text-anchor="middle" fill="#edf3ff" font-size="18" font-weight="600" stroke="#0e1c2b" stroke-width="4" paint-order="stroke">
-      <text x="454" y="193">Client</text><text x="686" y="191">Your application</text><text x="896" y="148">External service</text>
+      <text x="686" y="191">Your application</text><text x="896" y="148">External service</text>
     </g>
 
     <rect y="216" width="1000" height="136" fill="#0d1724"/><path d="M0 216h1000" stroke="#34445d"/>

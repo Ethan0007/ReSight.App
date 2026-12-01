@@ -1,8 +1,8 @@
 # ReSight
 
-Use ReSight to follow a request through your ASP.NET Core app, see which SQL or HTTP calls it made, and open the trace when something fails.
+Use ReSight to follow requests from browsers, mobile apps, or other systems through your ASP.NET Core app. See the SQL and HTTP calls each request made, and open its trace when something fails.
 
-![Illustrative API trace. A client calls an application, which spends 26 of its 40 milliseconds calling an external HTTP service before returning HTTP 200.][trace-illustration]
+![A browser, mobile app, or another system can call the same endpoint. In this example, the request takes 40 milliseconds, including 26 milliseconds in an external HTTP service.][trace-illustration]
 
 [Run the sample](#run-the-sample) · [Use the dashboard](#use-the-dashboard) · [Add ReSight to your app](#add-resight-to-your-own-app) · [Configure capture](#choose-what-to-capture) · [Set up email alerts](#set-up-email-alerts) · [Publish test results](#publish-existing-ci-test-results)
 
@@ -36,6 +36,8 @@ Your map uses the names and routes recorded by your application. In this example
   <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Ethan0007/ReSight.App/main/docs/images/application-map.png">
   <img src="https://raw.githubusercontent.com/Ethan0007/ReSight.App/main/docs/images/application-map.gif" alt="Application map playback. A request to POST /api/sync fails, the orb turns red, and Trace details shows HTTP 503 and a warning from the application.">
 </picture>
+
+**Identify the caller.** On the map, select a caller on the incoming side of your application. ReSight groups requests by HTTP headers. A request with `Sec-Fetch-Mode` appears as **Web browser**. Otherwise, a request with `traceparent` appears as **Upstream service**. Other requests appear as **HTTP client**, including native mobile apps and API consumers that send neither header. These labels describe the request metadata. They cannot identify a specific app or device.
 
 Expand the left sidebar to see the tab names. Use **Period** to choose **Today**, the last **7**, **15** or **30** days, or **Custom dates**. **Tests** uses the deployed build ID. In the sample, **Sign out** is at the bottom of the sidebar.
 
